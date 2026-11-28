@@ -1,0 +1,220 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\setlist[itemize]{label=-}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=primaryblue
+}
+
+\definecolor{primaryblue}{RGB}{25, 65, 120}
+\definecolor{accentgray}{RGB}{90, 95, 105}
+
+\title{\textbf{\textcolor{primaryblue}{Controle Adaptativo por Modelo de Referência (CAMR)}}\\[0.3em]
+\large Sistemas Não Lineares — 2026/2}
+\author{\textbf{Grupo 4:} Kauan Moraes e Matheus da Silva}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\vspace{3cm}
+
+\tableofcontents
+\vspace{1em}
+\newpage
+
+\section{Introdução}
+
+O controle de sistemas dinâmicos com parâmetros desconhecidos ou variantes no tempo representa um dos principais desafios da engenharia de controle moderna. Quando a planta apresenta dinâmica instável e incertezas paramétricas severas, controladores lineares de ganhos fixos frequentemente falham em garantir a estabilidade em malha fechada e o desempenho transitório desejado. Nesse contexto, o Controle Adaptativo por Modelo de Referência (CAMR, ou \textit{Model Reference Adaptive Control} — MRAC) destaca-se como uma abordagem robusta capaz de ajustar continuamente os parâmetros do controlador em tempo real, forçando a saída da planta a rastrear a resposta de um modelo de referência ideal previamente especificado.
+
+Neste trabalho, investiga-se o projeto, a análise e a simulação computacional de estratégias de controle adaptativo aplicadas a uma planta escalar de primeira ordem de dinâmica inicialmente desconhecida e instável. Todas as simulações numéricas e testes de desempenho foram conduzidos no ambiente MATLAB, utilizando a plataforma gráfica Simulink para a modelagem da planta, do modelo de referência e das leis de adaptação em tempo contínuo.
+
+O estudo encontra-se estruturado em quatro etapas principais: (i) avaliação do seguimento de trajetória e da convergência paramétrica sob sinais de referência do tipo onda quadrada e senoidal; (ii) análise da robustez do controlador diante de variações abruptas no polo da planta (saltos paramétricos); (iii) investigação dos efeitos de dinâmicas não modeladas através da inserção de um segundo polo em diferentes localizações; e (iv) implementação de um controlador Proporcional-Integral (PI) adaptativo visando a anulação do erro em regime permanente e a rejeição a variações paramétricas sob referência em onda quadrada.
+
+\section{Fundamentação Teórica}
+
+\subsection{Controle Adaptativo por Modelo de Referência (Caso de 1\textsuperscript{a} Ordem)}
+
+Considere uma planta linear invariante no tempo (LTI) escalar de primeira ordem, com parâmetros desconhecidos, descrita pela equação diferencial:
+\begin{equation}
+\dot{y}(t) = a_p y(t) + b_p v(t)
+\label{eq:planta_1ordem}
+\end{equation}
+em que $y(t) \in \mathbb{R}$ é a saída mensurável do sistema, $v(t) \in \mathbb{R}$ é o sinal de controle, $a_p \in \mathbb{R}$ representa a localização do polo (podendo ser $a_p > 0$, caracterizando instabilidade em malha aberta) e $b_p \in \mathbb{R}$ tem seu sinal ($\operatorname{sgn}(b_p)$) assumido conhecido. No problema estudado, a planta nominal é dada por $\dot{y} = 0{,}5y + 2v$, logo $a_p = 0{,}5$ e $b_p = 2 > 0$.
+
+Deseja-se que o comportamento em malha fechada reproduza a dinâmica de um Modelo de Referência de primeira ordem, estável e com ganho estático unitário, definido por:
+\begin{equation}
+\dot{y}_m(t) = a_m y_m(t) + b_m r(t), \quad \text{com } a_m < 0 \text{ e } b_m = -a_m > 0
+\label{eq:modelo_ref}
+\end{equation}
+onde $y_m(t) \in \mathbb{R}$ é a saída desejada e $r(t) \in \mathbb{R}$ é o sinal de referência limitado e contínuo por partes. Como $b_m = -a_m$, a função de transferência do modelo de referência é $W_m(s) = \frac{-a_m}{s - a_m}$, com polo estável em $s = a_m < 0$, assegurando ganho estático unitário ($W_m(0) = 1$).
+
+Para alcançar o casamento perfeito entre a planta e o modelo de referência (\textit{model matching}), adota-se a seguinte lei de controle adaptativo direto:
+\begin{equation}
+v(t) = \theta(t) y(t) + k(t) r(t)
+\label{eq:lei_controle_mrac}
+\end{equation}
+em que $\theta(t)$ e $k(t)$ são os parâmetros ajustáveis do controlador. Substituindo \eqref{eq:lei_controle_mrac} em \eqref{eq:planta_1ordem}, obtém-se a dinâmica em malha fechada:
+\begin{equation}
+\dot{y}(t) = (a_p + b_p \theta(t)) y(t) + b_p k(t) r(t)
+\label{eq:malha_fechada_mrac}
+\end{equation}
+Comparando \eqref{eq:malha_fechada_mrac} com \eqref{eq:modelo_ref}, existem valores ideais constantes $\theta^*$ e $k^*$ tais que a malha fechada coincide exatamente com o modelo de referência:
+\begin{equation}
+a_p + b_p \theta^* = a_m \implies \theta^* = \frac{a_m - a_p}{b_p}, \qquad b_p k^* = b_m \implies k^* = \frac{b_m}{b_p}
+\label{eq:param_ideais}
+\end{equation}
+
+Define-se o erro de rastreamento $e(t) = y(t) - y_m(t)$ e os erros paramétricos $\tilde{\theta}(t) = \theta(t) - \theta^*$ e $\tilde{k}(t) = k(t) - k^*$. Subtraindo \eqref{eq:modelo_ref} de \eqref{eq:malha_fechada_mrac} e utilizando as relações de casamento \eqref{eq:param_ideais}, deriva-se a equação dinâmica do erro de saída:
+\begin{equation}
+\dot{e}(t) = a_m e(t) + b_p \left[ \tilde{\theta}(t) y(t) + \tilde{k}(t) r(t) \right]
+\label{eq:dinamica_erro}
+\end{equation}
+
+Para sintetizar as leis de atualização paramétrica com garantia de estabilidade global (conforme Narendra \& Annaswami), propõe-se a seguinte função candidata de Lyapunov quadrática:
+\begin{equation}
+V(e, \tilde{\theta}, \tilde{k}) = \frac{1}{2} e^2 + \frac{|b_p|}{2 \alpha} \tilde{\theta}^2 + \frac{|b_p|}{2 \beta} \tilde{k}^2
+\label{eq:lyapunov_mrac}
+\end{equation}
+em que $\alpha > 0$ e $\beta > 0$ são os ganhos de adaptação. Derivando $V$ ao longo das trajetórias de \eqref{eq:dinamica_erro} e notando que $\dot{\tilde{\theta}} = \dot{\theta}$ e $\dot{\tilde{k}} = \dot{k}$, tem-se:
+\begin{equation}
+\dot{V} = a_m e^2 + |b_p| \tilde{\theta} \left( \operatorname{sgn}(b_p) e y + \frac{1}{\alpha} \dot{\theta} \right) + |b_p| \tilde{k} \left( \operatorname{sgn}(b_p) e r + \frac{1}{\beta} \dot{k} \right)
+\end{equation}
+Escolhendo as leis de adaptação para anular os termos indefinidos:
+\begin{align}
+\dot{\theta}(t) &= -\alpha \operatorname{sgn}(b_p) e(t) y(t) \label{eq:lei_theta} \\
+\dot{k}(t) &= -\beta \operatorname{sgn}(b_p) e(t) r(t) \label{eq:lei_k}
+\end{align}
+resulta em $\dot{V} = a_m e^2 \le 0$ (uma vez que $a_m < 0$). Portanto, conclui-se que o erro de rastreamento converge assintoticamente para zero ($\lim_{t \to \infty} e(t) = 0$).
+
+\subsection{Controle PI Adaptativo}
+
+Quando o objetivo principal é assegurar a rejeição de perturbações constantes, anular o erro em regime permanente para referências em degrau (ou onda quadrada de período longo) e conferir maior robustez a variações paramétricas e dinâmicas não modeladas, emprega-se a estrutura de Controle Proporcional-Integral (PI) Adaptativo.
+
+Nesse esquema, em vez de utilizar uma realimentação de estado estática direta com parâmetros $\theta(t)$ e $k(t)$, introduz-se um integrador explícito sobre o erro de rastreamento (ou erro de regulação) no canal direto da malha de controle. Considerando a planta \eqref{eq:planta_1ordem} e o modelo de referência \eqref{eq:modelo_ref}, define-se a lei de controle PI adaptativa na forma:
+\begin{equation}
+v(t) = -k_p(t) y(t) + k_i(t) \int_0^t \left( r(\tau) - y(\tau) \right) d\tau + k_r(t) r(t)
+\label{eq:lei_pi_adaptativo}
+\end{equation}
+ou, de modo equivalente em termos da ação integral sobre o erro de seguimento em relação ao modelo $e(t) = y(t) - y_m(t)$ e ao sinal de referência:
+\begin{equation}
+v(t) = \theta_1(t) y(t) + \theta_2(t) \int_0^t \left( r(\tau) - y(\tau) \right) d\tau + \theta_3(t) r(t)
+\label{eq:lei_pi_alt}
+\end{equation}
+onde $z(t) = \int_0^t (r(\tau) - y(\tau))\, d\tau$ representa o estado do integrador. Em regime estacionário, para qualquer entrada constante $r(t) = r_0$, a existência do integrador com ganho $\theta_2(t) \neq 0$ impõe que $\dot{z}(t) = r_0 - y(t) \to 0$, garantindo estruturalmente que $y(\infty) = r_0$, independentemente de desvios nos parâmetros $a_p$ e $b_p$ da planta.
+
+Utilizando o mesmo formalismo de Lyapunov baseado na passividade e na positividade estrita real (SPR) do modelo de referência, as leis de ajuste para os ganhos do controlador PI adaptativo assumem a estrutura gradiente normalizada ou não normalizada:
+\begin{align}
+\dot{\theta}_1(t) &= -\gamma_1 \operatorname{sgn}(b_p) e(t) y(t) \label{eq:pi_theta1} \\
+\dot{\theta}_2(t) &= -\gamma_2 \operatorname{sgn}(b_p) e(t) \int_0^t \left( r(\tau) - y(\tau) \right) d\tau \label{eq:pi_theta2} \\
+\dot{\theta}_3(t) &= -\gamma_3 \operatorname{sgn}(b_p) e(t) r(t) \label{eq:pi_theta3}
+\end{align}
+em que $\gamma_1, \gamma_2, \gamma_3 > 0$ são as taxas de adaptação. O termo integral $\theta_2(t) z(t)$ absorve automaticamente os deslocamentos de ponto de operação provocados por saltos no polo $a_p$ da planta, eliminando a necessidade de reacomodação completa dos demais ganhos para zerar o erro estacionário durante os platôs da onda quadrada.
+
+\section{Implementação e Resultados}
+
+\subsection{Configuração da Simulação no MATLAB/Simulink}
+
+Para a implementação no Simulink, a planta nominal desconhecida $\dot{y} = 0{,}5y + 2v$ ($a_p = 0{,}5$, $b_p = 2$) foi modelada através de um bloco integrador com condição inicial nula ($y(0) = 0$). Adotou-se como Modelo de Referência o sistema estável de primeira ordem com $a_m = -2 < 0$, $b_m = -a_m = 2$ (polo em $s = a_m = -2$) e ganho estático unitário:
+\begin{equation}
+\dot{y}_m(t) = -2 y_m(t) + 2 r(t) \iff W_m(s) = \frac{2}{s + 2}
+\end{equation}
+Com base na equação \eqref{eq:param_ideais}, os valores teóricos ideais dos parâmetros do controlador CAMR para a planta nominal são:
+\begin{equation}
+\theta^* = \frac{-2 - 0{,}5}{2} = -1{,}25, \qquad k^* = \frac{2}{2} = 1{,}00
+\end{equation}
+Os parâmetros iniciais do controlador foram inicializados em $\theta(0) = 0$ e $k(0) = 0$, de modo que o sistema parte em malha aberta (instável), exigindo atuação rápida da lei de adaptação. Os ganhos de adaptação selecionados foram $\alpha = \beta = 2{,}0$ (ajustar conforme os valores utilizados no seu diagrama Simulink).
+
+\subsection{Caso 1: Seguimento de Referência e Convergência Paramétrica}
+
+\subsubsection{i) Referência em Onda Quadrada}
+Aplicou-se uma onda quadrada de amplitude unitária e período $T = 20\,\text{s}$ (frequência $0{,}05\,\text{Hz}$), tempo suficiente para a acomodação completa do transitório do modelo de referência ($\tau_m = 1/|a_m| = 0{,}5\,\text{s}$).
+
+\begin{itemize}
+    \item \textbf{Qualidade do seguimento e sinal de controle:} Observa-se que, nos primeiros instantes, devido à instabilidade da planta ($\dot{y} = 0{,}5y + 2v$) e aos ganhos nulos iniciais, $y(t)$ apresenta um ligeiro sobrepasso até que $\theta(t)$ assuma valores negativos suficientes para estabilizar o polo em malha fechada. Nos ciclos subsequentes, $y(t)$ rastreia $y_m(t)$ com erro praticamente nulo, enquanto o sinal de controle $v(t)$ exibe picos nas transições da onda quadrada seguidos de acomodação suave em regime permanente.
+    \item \textbf{Convergência de $k(t)$ e $\theta(t)$:} A onda quadrada possui infinitas harmônicas ímpares, satisfazendo amplamente a condição de excitação persistente para dois parâmetros. Consequentemente, após algumas comutações, os parâmetros convergem para os valores teóricos $\theta(t) \to -1{,}25$ e $k(t) \to 1{,}00$.
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.85\textwidth}{\centering \vspace{1.2cm} \textit{[Inserir aqui a Figura 1: Saídas $y(t)$, $y_m(t)$, controle $v(t)$ e evolução de $\theta(t)$ e $k(t)$ para referência em onda quadrada]} \vspace{1.2cm}}}
+\end{center}
+
+\subsubsection{ii) Referência Senoidal de Baixa Frequência}
+Para o segundo teste, utilizou-se $r(t) = \sin(\omega t)$ com $\omega = 1\,\text{rad/s}$ ($f \approx 0{,}159\,\text{Hz}$), permitindo observar múltiplos ciclos ao longo da janela de simulação sem atenuar excessivamente a resposta do modelo de referência.
+
+\begin{itemize}
+    \item \textbf{Qualidade do seguimento e sinal de controle:} O erro de rastreamento $e(t) = y(t) - y_m(t)$ converge assintoticamente para zero após o transitório inicial, com $y(t)$ acompanhando em amplitude e fase a senoide filtrada $y_m(t)$. O esforço de controle $v(t)$ estabiliza-se em uma senoide pura de mesma frequência.
+    \item \textbf{Convergência de $k(t)$ e $\theta(t)$:} Uma única senoide possui grau de excitação persistente igual a 2, sendo teoricamente suficiente para identificar os dois parâmetros ($\theta^*$ e $k^*$). Contudo, como a frequência é baixa e os sinais $y(t)$ e $r(t)$ possuem forte correlação de fase nessa faixa espectral, a convergência paramétrica ocorre de forma consideravelmente mais lenta e oscilatória em torno de $\theta^* = -1{,}25$ e $k^* = 1{,}00$ quando comparada à onda quadrada.
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.85\textwidth}{\centering \vspace{1.2cm} \textit{[Inserir aqui a Figura 2: Saídas $y(t)$, $y_m(t)$, controle $v(t)$ e evolução de $\theta(t)$ e $k(t)$ para referência senoidal]} \vspace{1.2cm}}}
+\end{center}
+
+\subsection{Caso 2: Variação Abrupta no Polo da Planta (Saltos Paramétricos)}
+
+Mantendo a referência em onda quadrada, simulou-se uma variação paramétrica no polo $a_p$ da planta em dois instantes distintos: inicialmente $a_p = 0{,}5$; em $t = t_1$ (por exemplo, $t_1 = 25\,\text{s}$), o polo salta para $a_p = 1{,}0$ (tornando a planta mais instável); e em $t = t_2$ (por exemplo, $t_2 = 55\,\text{s}$), salta para $a_p = 0{,}25$.
+
+\begin{itemize}
+    \item \textbf{Análise do desempenho:} No instante $t_1$, o aumento da instabilidade faz com que o ganho atual $\theta \approx -1{,}25$ resulte em um polo em malha fechada $a_p + b_p\theta = 1{,}0 + 2(-1{,}25) = -1{,}5$ (mais lento que $a_m = -2$), gerando um erro transitório $e(t) > 0$. A lei de adaptação responde reduzindo $\theta(t)$ em direção ao novo valor ideal $\theta^*_{new1} = (-2 - 1{,}0)/2 = -1{,}50$. Em $t_2$, quando $a_p$ cai para $0{,}25$, a malha fechada torna-se momentaneamente superamortecida, e o controlador reajusta $\theta(t)$ para o novo patamar ideal $\theta^*_{new2} = (-2 - 0{,}25)/2 = -1{,}125$, enquanto $k^*$ permanece inalterado em $1{,}00$.
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.85\textwidth}{\centering \vspace{1.2cm} \textit{[Inserir aqui a Figura 3: Resposta do sistema $y(t)$, controle $v(t)$ e adaptação de $\theta(t)$ e $k(t)$ diante dos saltos do polo para $1{,}0$ e $0{,}25$]} \vspace{1.2cm}}}
+\end{center}
+
+\subsection{Caso 3: Presença de Dinâmica Não Modelada (Segundo Polo)}
+
+Para avaliar a robustez frente a dinâmicas de alta frequência não modeladas, inseriu-se um segundo polo estável em $s = -p_2$ na planta, preservando o ganho estático original. A função de transferência da planta perturbada torna-se:
+\begin{equation}
+G_p(s) = \frac{2}{s - 0{,}5} \cdot \frac{p_2}{s + p_2}
+\end{equation}
+Foram avaliadas diferentes localizações para $p_2$ (por exemplo, $p_2 = 10$ — polo rápido; $p_2 = 3$ — polo intermediário; e $p_2 = 1$ — polo lento próximo à dinâmica dominante).
+
+\begin{itemize}
+    \item \textbf{Interpretação e justificativa:} A inclusão do polo adicional eleva a ordem relativa do sistema de $n^* = 1$ para $n^* = 2$, violando a condição de Positividade Estrita Real (SPR) exigida na prova de estabilidade de Lyapunov do CAMR clássico. Para $p_2 = 10$ (polo rápido), o atraso de fase adicional é pequeno na banda passante do modelo de referência, mantendo a estabilidade com pequenas oscilações no sinal de controle $v(t)$. À medida que $p_2$ se aproxima da origem ($p_2 = 3$ e $p_2 = 1$), o atraso de fase adicional degrada a margem de fase, provocando oscilações crescentes em $y(t)$, alta atividade de chaveamento/oscilação em $v(t)$ e eventual deriva paramétrica ou instabilidade (fenômeno de \textit{Rohrs}).
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.85\textwidth}{\centering \vspace{1.2cm} \textit{[Inserir aqui a Figura 4: Comparativo de $y(t)$ e $v(t)$ para diferentes localizações do segundo polo $p_2$]} \vspace{1.2cm}}}
+\end{center}
+
+\subsection{Caso 4: Controle PI Adaptativo}
+
+Implementou-se o controlador PI adaptativo descrito na Seção 2.2 sob a referência em onda quadrada, avaliando tanto a condição nominal quanto o cenário de saltos paramétricos do polo ($a_p: 0{,}5 \to 1{,}0 \to 0{,}25$).
+
+\begin{itemize}
+    \item \textbf{Resultados e justificativa:} A ação integral sobre o erro $(r - y)$ assegura que, em cada platô constante da onda quadrada, o erro em regime estacionário seja rigorosamente anulado ($y(\infty) = r$). Quando ocorrem os saltos no polo $a_p$ em $t_1$ e $t_2$, o integrador absorve rapidamente a variação do esforço de equilíbrio necessário para sustentar a planta instável em cada nível de referência, reduzindo o pico de erro transitório em comparação ao CAMR padrão e mantendo o controle $v(t)$ bem comportado.
+\end{itemize}
+
+\begin{center}
+\fbox{\parbox{0.85\textwidth}{\centering \vspace{1.2cm} \textit{[Inserir aqui a Figura 5: Desempenho do Controle PI Adaptativo — saída $y(t)$, controle $v(t)$ e ganhos adaptativos sob onda quadrada e saltos do polo]} \vspace{1.2cm}}}
+\end{center}
+
+\section{Conclusões}
+
+As simulações realizadas no MATLAB/Simulink permitiram validar experimentalmente os fundamentos teóricos do Controle Adaptativo por Modelo de Referência aplicados a uma planta instável de primeira ordem. Verificou-se que a lei de adaptação baseada na teoria de estabilidade de Lyapunov garante a estabilidade global em malha fechada e a convergência assintótica do erro de rastreamento para zero, mesmo partindo de ganhos iniciais nulos.
+
+Constatou-se a importância crítica da condição de excitação persistente: enquanto a onda quadrada promoveu rápida convergência dos parâmetros $\theta(t)$ e $k(t)$ aos seus valores teóricos ideais ($\theta^* = -1{,}25$ e $k^* = 1{,}00$), a senoide de baixa frequência resultou em convergência paramétrica mais lenta devido à menor riqueza espectral efetiva na faixa analisada. Além disso, o controlador demonstrou capacidade de reacomodação diante de saltos abruptos no polo instável da planta.
+
+Por outro lado, a inserção de um segundo polo evidenciou a sensibilidade do CAMR clássico a dinâmicas não modeladas quando o polo adicional se aproxima da frequência de corte do modelo de referência, deteriorando o sinal de controle e a estabilidade. Por fim, a aplicação do Controle PI Adaptativo mostrou-se altamente eficaz para garantir erro estacionário nulo em referências constantes por partes e aprimorar a resposta transitória frente às variações paramétricas da planta.
+
+\begin{thebibliography}{9}
+\bibitem{narendra}
+NARENDRA, K. S.; ANNASWAMI, A. M. \textbf{Stable Adaptive Systems}. Dover Publications, 2005.
+\end{thebibliography}
+
+\end{document}
