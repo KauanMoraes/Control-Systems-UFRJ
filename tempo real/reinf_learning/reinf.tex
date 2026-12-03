@@ -66,7 +66,7 @@
 
 % Slide 4: NOVO - Funções Valor V(s) e Q(s,a)
 \begin{frame}{Funções Valor: $V^\pi(s)$ e $Q^\pi(s,a)$ (O Custo-para-Ir)}
-    Avaliam o desempenho acumulado de longo prazo (horizonte descontado por $\gamma \in [0, 1)$):
+    Avaliam o desempenho acumulado de longo prazo (horizonte descontado por $\gamma \in [0, 1]$):
     
     \vspace{0.2cm}
     \begin{columns}[T]
@@ -99,7 +99,7 @@
     Em vez de equações diferenciais determinísticas $\dot{x} = f(x,u)$, o RL modela a planta como um \textbf{Processo de Decisão de Markov (MDP)}: $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$.
     
     \begin{block}{Objetivo de Otimização (Retorno Esperado)}
-        \[ \max_{\pi} \mathbb{E}_{\tau \sim \pi} \left[ \sum_{t=0}^{\infty} \gamma^t R(s_t, a_t) \right], \quad \gamma \in [0, 1) \]
+        \[ \max_{\pi} \mathbb{E}_{\tau \sim \pi} \left[ \sum_{t=0}^{\infty} \gamma^t R(s_t, a_t) \right], \quad \gamma \in [0, 1] \]
     \end{block}
     
     \begin{alertblock}{Equação de Bellman (Análoga à Hamilton-Jacobi-Bellman / Riccati)}
