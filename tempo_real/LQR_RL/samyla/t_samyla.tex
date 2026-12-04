@@ -1,0 +1,250 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage[portuguese, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{portuguese}
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+
+\usetheme{Madrid}
+\definecolor{NavyBlue}{RGB}{18, 52, 96}
+\definecolor{AccentTeal}{RGB}{0, 115, 130}
+\definecolor{SoftBg}{RGB}{242, 246, 250}
+
+\setbeamercolor{structure}{fg=NavyBlue}
+\setbeamercolor{palette primary}{bg=NavyBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=AccentTeal, fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyBlue, fg=white}
+\setbeamercolor{block title}{bg=NavyBlue, fg=white}
+\setbeamercolor{block body}{bg=SoftBg, fg=black}
+\setbeamertemplate{navigation symbols}{}
+
+\title[T1: RL com Estados Discretos]{Aprendizado por Reforço com Estados Discretos}
+\subtitle{Controle em Tempo Real --- Trabalho T1}
+\author[Dupla T1]{[Nome Aluno 1] \and [Nome Aluno 2]}
+\date{\today}
+
+\begin{document}
+
+% Caso o professor permita slide de capa fora da conta dos 5 slides de conteúdo,
+% basta descomentar a linha abaixo:
+% \begin{frame}\titlepage\end{frame}
+
+% ==============================================================================
+% SLIDE 1
+% ==============================================================================
+\begin{frame}{1. Ambiente, agente e conjuntos de estados e ações}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.52\textwidth}
+\textbf{Correspondência entre RL e Controle:}
+\begin{itemize}
+    \item \textbf{Agente} $\leftrightarrow$ Controlador (escolhe a ação $a = u_k$).
+    \item \textbf{Ambiente} $\leftrightarrow$ Planta (evolui de $s = x_k$ para $s' = x_{k+1}$).
+    \item \textbf{Objetivo:} regulação da origem ($x_k \to 0$) em sistema SISO de 1 estado e 1 entrada.
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Propriedade de Markov:}
+\[
+\mathbb{P}(S_{k+1} = s', R_k = r \mid S_k, A_k, \dots, S_0, A_0) = \mathbb{P}(s', r \mid S_k, A_k)
+\]
+O estado atual $x_k$ resume todo o histórico relevante para a transição futura --- análogo à representação em espaço de estados.
+\end{column}
+
+\begin{column}{0.45\textwidth}
+\begin{block}{Discretizar o tempo $\neq$ Quantizar o estado}
+\begin{itemize}
+    \item \textbf{Tempo discreto ($k \in \mathbb{N}$):} amostragem com período $h$; o estado ainda pode viver em $\mathbb{R}$.
+    \item \textbf{Quantização:} restringe estado e ação a conjuntos \textbf{finitos} ($\mathcal{S}$ e $\mathcal{A}$), viabilizando métodos \textbf{tabulares}.
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+\begin{block}{Planta do Exemplo (T1)}
+\[
+x_{k+1} = \mathrm{sat}_{[-1,1]}(x_k + u_k), \qquad y_k = x_k
+\]
+\[
+\mathcal{S} = \mathcal{A} = \{-1,\, 0,\, 1\}
+\]
+\small A saturação garante que $s' \in \mathcal{S}$ para todo $(s,a) \in \mathcal{S} \times \mathcal{A}$.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2
+% ==============================================================================
+\begin{frame}{2. Recompensa, retorno e política}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.50\textwidth}
+\textbf{Recompensa instantânea e critério de controle:}
+\[
+r(s, a) = -Q s^2 - R a^2, \qquad Q = 1,\; R = 0{,}2
+\]
+\begin{itemize}
+    \item Penaliza desvio da origem ($s^2$) e esforço de controle ($a^2$).
+    \item \textbf{Retorno descontado} a partir do instante $k$:
+    \[
+    g_k = \sum_{j=0}^{\infty} \gamma^j \, r(x_{k+j}, u_{k+j}), \qquad \gamma = 0{,}9
+    \]
+    \item Maximizar $g_k$ equivale a minimizar o custo $J = -g_k$.
+\end{itemize}
+\end{column}
+
+\begin{column}{0.47\textwidth}
+\begin{block}{Papel do fator de desconto $\gamma \in [0,1)$}
+\begin{itemize}
+    \item Pondera recompensas futuras ($\gamma = \gamma_c^h$ para período $h$) e garante convergência da soma infinita.
+    \item \textbf{Cuidado em controle:} para $\gamma < 1$, custo descontado finito \emph{não} implica automaticamente estabilidade física ($x_k \to 0$).
+\end{itemize}
+\end{block}
+
+\vspace{0.2cm}
+\textbf{Política de controle ($\pi$):}
+\begin{itemize}
+    \item \textbf{Determinística:} mapeamento direto $a = \pi(s)$. No exemplo, adotamos $\pi(s) = -s$.
+    \item \textbf{Estocástica:} distribuição $\pi(a \mid s) = \mathbb{P}(A_k = a \mid S_k = s)$, útil para exploração e ambientes incertos.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3
+% ==============================================================================
+\begin{frame}{3. Definições de $v^\pi$ e $q^\pi$ e equações de Bellman}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.50\textwidth}
+\textbf{Funções valor sob uma política $\pi$:}
+\begin{itemize}
+    \item \textbf{Valor de estado $v^\pi(s)$:} retorno esperado seguindo $\pi$ \emph{desde o instante inicial}.
+    \item \textbf{Valor estado-ação $q^\pi(s,a)$:} permite escolher uma \textbf{ação inicial livre $a$} em $s$ e segue $\pi$ a partir de $s'$.
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Equações de Bellman (caso determinístico):}
+\begin{align*}
+v^\pi(s) &= r(s, \pi(s)) + \gamma \, v^\pi(s') = q^\pi(s, \pi(s)) \\
+q^\pi(s,a) &= r(s,a) + \gamma \, v^\pi(s')
+\end{align*}
+\end{column}
+
+\begin{column}{0.47\textwidth}
+\begin{block}{Ambiente estocástico (esperança condicional)}
+\[
+v^\pi(s) = \mathbb{E}_\pi\!\left[R_k + \gamma v^\pi(S_{k+1}) \mid S_k = s\right]
+\]
+\[
+q^\pi(s,a) = \mathbb{E}_\pi\!\left[R_k + \gamma q^\pi(S_{k+1}, A_{k+1}) \mid S_k = s, A_k = a\right]
+\]
+\small Explicitamente: $v^\pi(s) = \sum_{a} \pi(a\mid s) \sum_{s',r} p(s',r\mid s,a)[r + \gamma v^\pi(s')]$.
+\end{block}
+
+\vspace{0.2cm}
+\textbf{Representação tabular e unicidade:}
+\begin{itemize}
+    \item Com $|\mathcal{S}| = |\mathcal{A}| = 3$: $v^\pi \in \mathbb{R}^3$ (vetor) e $q^\pi \in \mathbb{R}^{3\times 3}$ (tabela).
+    \item Para $\gamma < 1$ e conjuntos finitos, o operador de Bellman é contração e possui \textbf{ponto fixo único}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4
+% ==============================================================================
+\begin{frame}{4. Tabela numérica e escolha da melhor ação ($R = 0{,}2$)}
+Sob $\pi(s) = -s$, qualquer estado vai a $s'=0$ em um passo e permanece lá ($u=0$):
+\[
+v^\pi(0) = 0, \qquad v^\pi(\pm 1) = -(1)^2 - 0{,}2(1)^2 + 0{,}9 \cdot 0 = -1{,}20
+\]
+
+\vspace{0.15cm}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.56\textwidth}
+\centering
+\textbf{Tabela $q^\pi(s,a) = -s^2 - 0{,}2a^2 + 0{,}9\,v^\pi(s')$}
+
+\vspace{0.2cm}
+\begin{tabular}{c|ccc|c}
+\toprule
+$s \setminus a$ & $a = -1$ & $a = 0$ & $a = 1$ & $\arg\max_a q^\pi$ \\
+\midrule
+$s = -1$ & $-2{,}28^*$ & $-2{,}08$ & $\mathbf{-1{,}20}$ & $a^* = +1$ \\
+$s = 0$  & $-1{,}28$ & $\mathbf{0{,}00}$ & $-1{,}28$ & $a^* = 0$ \\
+$s = 1$  & $\mathbf{-1{,}20}$ & $-2{,}08$ & $-2{,}28^*$ & $a^* = -1$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+{\footnotesize $^*$Ação saturada: $\mathrm{sat}_{[-1,1]}(1+1) = 1$, paga custo de ação sem sair do lugar.}
+\end{column}
+
+\begin{column}{0.42\textwidth}
+\textbf{Cálculos para $s = 1$:}
+\begin{itemize}
+    \item $a = -1 \Rightarrow s'=0$: $-1 - 0{,}2 + 0 = \mathbf{-1{,}20}$
+    \item $a = 0 \Rightarrow s'=1$: $-1 + 0{,}9(-1{,}2) = -2{,}08$
+    \item $a = 1 \Rightarrow s'=1$: $-1{,}2 + 0{,}9(-1{,}2) = -2{,}28$
+\end{itemize}
+
+\vspace{0.15cm}
+\begin{block}{Otimalidade}
+$\pi(s) = -s$ é \textbf{gulosa} em relação à própria tabela ($\pi(s) = \arg\max_a q^\pi(s,a)$). Pela unicidade do ponto fixo de Bellman, $\pi = \pi^*$ é \textbf{ótima}.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5
+% ==============================================================================
+\begin{frame}{5. Comparação de pesos ($R = 2$), limitações da quantização e conclusões}
+\begin{columns}[T, onlytextwidth]
+\begin{column}{0.53\textwidth}
+\textbf{Repetição para $R = 2$:} $v^\pi(0)=0$, $v^\pi(\pm 1) = -3{,}00$.
+
+\vspace{0.15cm}
+\centering
+\begin{tabular}{c|ccc|c}
+\toprule
+$s \setminus a$ & $a = -1$ & $a = 0$ & $a = 1$ & $\arg\max_a q^\pi$ \\
+\midrule
+$s = -1$ & $-5{,}70^*$ & $-3{,}70$ & $\mathbf{-3{,}00}$ & $a^* = +1$ \\
+$s = 0$  & $-4{,}70$ & $\mathbf{0{,}00}$ & $-4{,}70$ & $a^* = 0$ \\
+$s = 1$  & $\mathbf{-3{,}00}$ & $-3{,}70$ & $-5{,}70^*$ & $a^* = -1$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.2cm}
+\raggedright
+\textbf{A política ótima muda? Não!}
+\begin{itemize}
+    \item Em $s=1$: agir direto custa $3{,}0$; esperar 1 passo custa $1 + 0{,}9\cdot 3 = 3{,}7$; ação saturada ($a=1$) custa $3 + 0{,}9\cdot 3 = 5{,}7$.
+    \item Só muda para $\pi^*(s)=0$ quando $1+R > \frac{1}{1-\gamma} = 10 \implies \mathbf{R > 9}$.
+\end{itemize}
+\end{column}
+
+\begin{column}{0.44\textwidth}
+\begin{block}{Limitações da quantização}
+\begin{itemize}
+    \item \textbf{Salto abrupto da política:} ao contrário do LQR contínuo, o controle não suaviza com $R$ (muda de repente em $R=9$).
+    \item \textbf{Erro de quantização:} pode gerar ciclos limite em plantas reais.
+    \item \textbf{Maldição da dimensionalidade:} tabelas crescem exponencialmente com a grade e o número de estados $\Rightarrow$ motiva aproximação de funções.
+\end{itemize}
+\end{block}
+
+\vspace{0.15cm}
+{\scriptsize \textbf{Fontes:} Sutton \& Barto (2018); Bertsekas (DP \& Optimal Control); Resende, Angelo \& Peixoto (SBAI 2025); Amit \& Alessandro (COE731/COPPE, 2024).}
+\end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
