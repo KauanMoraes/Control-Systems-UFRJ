@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.3)  4 DEC 2026 13:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.3)  4 DEC 2026 15:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1124,7 +1124,11 @@ LaTeX Font Info:    Font shape `T1/lmss/b/n' in size <9> not available
 (Font)              Font shape `T1/lmss/bx/n' tried instead on input line 309.
  [5
 
-] [6
+]
+Overfull \vbox (5.72455pt too high) detected at line 354
+ []
+
+[6
 
 ]
 LaTeX Font Info:    Trying to load font information for TS1+lmss on input line 
@@ -1175,7 +1179,7 @@ m/lmsy7.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf
 /fonts/type1/public/lm/lmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
 lic/amsfonts/symbols/msam10.pfb></usr/share/texlive/texmf-dist/fonts/type1/publ
 ic/amsfonts/symbols/msbm10.pfb>
-Output written on t1.pdf (7 pages, 269624 bytes).
+Output written on t1.pdf (7 pages, 269553 bytes).
 PDF statistics:
  192 PDF objects out of 1000 (max. 8388607)
  125 compressed objects within 2 object streams

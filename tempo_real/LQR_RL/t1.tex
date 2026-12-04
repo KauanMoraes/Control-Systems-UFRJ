@@ -344,9 +344,9 @@
       \vspace{0.2em}
       \begin{exampleblock}{Limitações da Quantização \& Conclusões}
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item \textbf{Sem ações intermediárias:} ao contrário do LQR contínuo, aumentar $R_u$ não suaviza o ganho ($K^*$); força escolha discreta ($0$ ou $\pm 1$).
-          \item \textbf{Saturação e escala:} estados/ações fora da grade são truncados e a tabela cresce exponencialmente (\emph{maldição da dimensionalidade}).
-          \item \textbf{Conclusão:} RL tabular garante otimalidade exata em MDPs finitos, motivando aproximação de funções (T2) no LQR contínuo.
+          \item \textbf{Resolução e ganho:} na grade de 3 níveis, $R_u$ maior não suaviza o ganho (só zera para $R_u>9$); grades mais finas suavizam em degraus, ainda sem ações fracionárias perto da origem.
+          \item \textbf{Saturação e escala:} valores fora da grade são truncados (ciclos limite/erro) e a tabela cresce exponencialmente em estados/ações (\emph{maldição da dimensionalidade}).
+          \item \textbf{Conclusão:} RL tabular garante otimalidade exata em MDPs finitos, mas não é viável em sistemas contínuos ou de alta dimensionalidade.
         \end{itemize}
       \end{exampleblock}
     \end{column}
