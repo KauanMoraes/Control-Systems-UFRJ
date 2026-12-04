@@ -1,0 +1,357 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% Codificacao e idioma (compativel com lualatex no Canvas e pdflatex local)
+\usepackage{iftex}
+\ifpdftex
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+
+% Matematica e tabelas
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+
+% Graficos e diagramas
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+% Paleta semantica (Azul Marinho, Teal e Ambar)
+\definecolor{navy}{RGB}{24,49,83}
+\definecolor{teal}{RGB}{0,119,182}
+\definecolor{amber}{RGB}{217,119,6}
+\definecolor{softbg}{RGB}{244,247,250}
+\definecolor{softamber}{RGB}{254,243,199}
+\definecolor{softteal}{RGB}{224,242,254}
+\definecolor{muted}{RGB}{90,102,117}
+
+% Configuracao Beamer limpa e moderna
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamercolor{normal text}{fg=black!88,bg=white}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{title}{fg=white,bg=navy}
+\setbeamercolor{subtitle}{fg=softteal}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{block title}{fg=white,bg=navy}
+\setbeamercolor{block body}{fg=black!88,bg=softbg}
+\setbeamercolor{block title alerted}{fg=white,bg=amber}
+\setbeamercolor{block body alerted}{fg=black!88,bg=softamber!60}
+\setbeamercolor{block title example}{fg=white,bg=teal}
+\setbeamercolor{block body example}{fg=black!88,bg=softteal!55}
+
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+
+% Cabecalho e rodape personalizados
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35em}%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=1.2em,rightskip=1.2em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+    \par\vspace{0.22em}%
+    {\color{teal}\hrule height 1.2pt}%
+  \end{beamercolorbox}%
+  \vspace{-0.2em}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.4ex,dp=1ex,leftskip=1.4em]{author in head/foot}%
+      \color{muted}\scriptsize T1 --- Aprendizado por Reforço com Estados Discretos
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1.4em]{date in head/foot}%
+      \color{muted}\scriptsize \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+% Metadados
+\title{Aprendizado por Reforço com Estados Discretos}
+\subtitle{Tema 1 (T1) --- Fundamentos, Equações de Bellman e Análise Tabular}
+\author{[Nome do Aluno 1] \quad \textbullet \quad [Nome do Aluno 2]}
+\institute{Disciplina de Controle Baseado em Dados / LQR \& RL}
+\date{\today}
+
+\begin{document}
+
+% ==============================================================================
+% CAPA
+% ==============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[navy] (current page.south west) rectangle (current page.north east);
+    \fill[teal] (current page.south west) rectangle ($(current page.south east)+(0,0.18\paperheight)$);
+    \node[anchor=west,text width=0.84\paperwidth,align=left] at ($(current page.west)+(1.3cm,1.1cm)$) {%
+      {\color{softteal}\small\bfseries ROTEIRO DE APRESENTAÇÃO --- TEMA T1}\\[0.6em]
+      {\color{white}\huge\bfseries Aprendizado por Reforço com Estados Discretos}\\[0.5em]
+      {\color{softteal!90}\large Formulação Tabular, Equações de Bellman e Comparação de Pesos}
+    };
+    \node[anchor=west,text width=0.84\paperwidth,align=left] at ($(current page.south west)+(1.3cm,0.75cm)$) {%
+      {\color{white}\normalsize\bfseries Dupla:} {\color{white!90}\normalsize [Integrante 1] e [Integrante 2]} \hfill
+      {\color{white!85}\small LQR \& Reinforcement Learning}
+    };
+  \end{tikzpicture}
+\end{frame}
+}
+
+% ==============================================================================
+% SLIDE 1: Ambiente, agente e conjuntos de estados e acoes
+% ==============================================================================
+\begin{frame}{1. Ambiente, Agente e Conjuntos de Estados e Ações}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Elementos Fundamentais (MDP)}
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Agente:} o controlador que seleciona a entrada $a = u_k$ a partir do estado observado.
+          \item \textbf{Ambiente:} a planta dinâmica (com saturação), gerando o próximo estado $s' = x_{k+1}$ e a recompensa $r$.
+          \item \textbf{Propriedade de Markov:} a transição depende apenas do par atual $(s,a)$, não do histórico anterior:
+            \[
+              \mathbb{P}(S_{k+1}{=}s', R_{k+1}{=}r \mid S_k{=}s, A_k{=}a, \dots) = p(s', r \mid s, a).
+            \]
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.3em}
+      \begin{exampleblock}{Tempo Discreto vs.\ Espaço Quantizado}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Discretizar o tempo:} amostrar o sistema em instantes $k \in \mathbb{N}_0$ (período $h$); o estado pode permanecer contínuo ($x_k \in \mathbb{R}$).
+          \item \textbf{Quantizar o espaço:} restringir estados e ações a conjuntos finitos $\mathcal{S}$ e $\mathcal{A}$, viabilizando tabelas exatas.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Planta SISO do Exemplo (T1)}
+        \[
+          x_{k+1} = \mathrm{sat}_{[-1,1]}(x_k + u_k), \qquad y_k = x_k
+        \]
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Conjuntos finitos:} $\mathcal{S} = \mathcal{A} = \{-1,\, 0,\, 1\}$.
+          \item \textbf{Objetivo:} regular o estado na origem ($x = 0$).
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.35em}
+      \centering
+      \begin{tikzpicture}[
+        box/.style={draw=navy,fill=softbg,rounded corners=4pt,thick,minimum width=2.4cm,minimum height=0.9cm,align=center,font=\small\bfseries},
+        arr/.style={-{Stealth[length=2.2mm]},thick,teal}
+      ]
+        \node[box,fill=softteal] (ag) at (0,1.9) {Agente\\[-2pt]{\scriptsize (Controlador $\pi$)}};
+        \node[box] (env) at (0,0) {Ambiente\\[-2pt]{\scriptsize $\mathrm{sat}_{[-1,1]}(x_k + u_k)$}};
+
+        \draw[arr] (ag.east) -- ++(0.45,0) |- node[pos=0.25,right,font=\scriptsize,align=left] {Ação\\$a{=}u_k$} (env.east);
+        \draw[arr] (env.west) -- ++(-0.45,0) |- node[pos=0.25,left,font=\scriptsize,align=right] {Estado $s'$\\Recomp. $r$} (ag.west);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: Recompensa, retorno e politica
+% ==============================================================================
+\begin{frame}{2. Recompensa, Retorno e Política}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Recompensa Instantânea}
+        \[
+          r(s, a) = -s^2 - R_u\, a^2, \qquad R_u = 0.2
+        \]
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item Penaliza desvios do estado em relação à origem ($-s^2$) e o esforço de controle ($-R_u a^2$).
+          \item O sinal negativo transforma a \textbf{minimização de custo} do controle ótimo em \textbf{maximização de recompensa} no RL.
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.3em}
+      \begin{block}{Retorno Descontado}
+        \[
+          g_k = \sum_{\ell=k}^{\infty} \gamma^{\ell-k} r(x_\ell, u_\ell), \qquad \gamma = 0.9 \in [0, 1)
+        \]
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item $\gamma < 1$ garante série convergente (custo finito) mesmo em horizonte infinito e pondera recompensas futuras ($\gamma = \gamma_c^h$).
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.49\textwidth}
+      \begin{exampleblock}{Política Determinística vs.\ Estocástica}
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Determinística:} $\pi : \mathcal{S} \to \mathcal{A}$ associa uma única ação a cada estado, $a_k = \pi(s_k)$.
+          \item \textbf{Estocástica:} $\pi(a \mid s) = \mathbb{P}(A_k = a \mid S_k = s)$ define uma distribuição de probabilidade sobre $\mathcal{A}$ (útil para exploração).
+        \end{itemize}
+      \end{exampleblock}
+
+      \vspace{0.3em}
+      \begin{alertblock}{Política Analisada no Exemplo: $\pi(s) = -s$}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Em $s = \pm 1$: aplica $a = \mp 1 \implies x_{k+1} = \mathrm{sat}(0) = 0$ em \textbf{um único passo}.
+          \item Em $s = 0$: aplica $a = 0 \implies$ permanece em $0$ com recompensa nula ($r = 0$).
+          \item \textbf{Questão:} essa política direta é ótima quando o esforço de controle custa $R_u = 0.2$? E se $R_u = 2$?
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: Definicoes de v^pi e q^pi e equacoes de Bellman
+% ==============================================================================
+\begin{frame}{3. Definições de $v^\pi$ e $q^\pi$ e Equações de Bellman}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Funções Valor}
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Valor de estado $v^\pi(s)$:} retorno esperado ao iniciar em $s$ e seguir $\pi$ \emph{desde o início}:
+            \[
+              v^\pi(s) = \mathbb{E}_\pi\!\left[\,g_k \;\middle|\; S_k = s\,\right] = q^\pi(s, \pi(s)) \text{ (det.)}
+            \]
+          \item \textbf{Valor estado--ação $q^\pi(s,a)$:} ação inicial $a$ é \emph{livre}; $\pi$ é seguida apenas a partir de $s'$:
+            \[
+              q^\pi(s,a) = \mathbb{E}_\pi\!\left[\,g_k \;\middle|\; S_k = s,\, A_k = a\,\right]
+            \]
+        \end{itemize}
+      \end{block}
+
+      \vspace{0.3em}
+      \begin{exampleblock}{Representação Tabular}
+        Com $|\mathcal{S}| = 3$ e $|\mathcal{A}| = 3$: $v^\pi$ é um vetor ($3{\times}1$) e $q^\pi$ é uma tabela ($3{\times}3$), dispensando aproximadores paramétricos.
+      \end{exampleblock}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Equações de Bellman (Caso Estocástico)}
+        Incluindo esperança condicional sobre $p(s', r \mid s, a)$:
+        \begin{align*}
+          v^\pi(s) &= \sum_{a \in \mathcal{A}} \pi(a \mid s) \sum_{s', r} p(s',r \mid s,a)\big[r + \gamma v^\pi(s')\big] \\
+          q^\pi(s,a) &= \sum_{s', r} p(s',r \mid s,a)\Big[r + \gamma \sum_{a' \in \mathcal{A}} \pi(a' \mid s') q^\pi(s',a')\Big]
+        \end{align*}
+      \end{block}
+
+      \vspace{0.3em}
+      \begin{alertblock}{Caso Determinístico ($R_u = 0.2$, $\gamma = 0.9$)}
+        \[
+          q^\pi(s,a) = r(s,a) + 0.9\, v^\pi(s')
+        \]
+        Para $\pi(s) = -s$: $v^\pi(0) = 0$ e $v^\pi(\pm 1) = -1 - 0.2(1)^2 + 0.9(0) = \mathbf{-1.2}$.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: Tabela numerica e escolha da melhor acao
+% ==============================================================================
+\begin{frame}{4. Tabela Numérica e Escolha da Melhor Ação ($R_u = 0.2$)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Cálculo Passo a Passo para $s = 1$}
+        Usando $q^\pi(s,a) = -s^2 - 0.2a^2 + 0.9\,v^\pi(s')$ com $v^\pi(0)=0$ e $v^\pi(\pm 1)=-1.2$:
+        \begin{itemize}\setlength{\itemsep}{4pt}
+          \item \textbf{Ação $a = -1$:} $s' = \mathrm{sat}(0) = 0$
+            \[q^\pi(1,-1) = -1 - 0.2 + 0.9(0) = \mathbf{-1.20}\]
+          \item \textbf{Ação $a = 0$:} $s' = \mathrm{sat}(1) = 1$
+            \[q^\pi(1,0) = -1 - 0 + 0.9(-1.2) = \mathbf{-2.08}\]
+          \item \textbf{Ação $a = 1$ (saturada):} $s' = \mathrm{sat}(2) = 1$
+            \[q^\pi(1,1) = -1 - 0.2 + 0.9(-1.2) = \mathbf{-2.28}\]
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Tabela Completa $q^\pi(s,a)$ ($R_u = 0.2$)}
+        \centering
+        \vspace{0.2em}
+        \begin{tabular}{crrr}
+          \toprule
+          $s \backslash a$ & \multicolumn{1}{c}{$-1$} & \multicolumn{1}{c}{$0$} & \multicolumn{1}{c}{$1$} \\
+          \midrule
+          $-1$ & $-2.28$ & $-2.08$ & \cellcolor{softteal}\textbf{$-1.20$} \\
+          $0$  & $-1.28$ & \cellcolor{softteal}\textbf{$0.00$} & $-1.28$ \\
+          $1$  & \cellcolor{softteal}\textbf{$-1.20$} & $-2.08$ & $-2.28$ \\
+          \bottomrule
+        \end{tabular}
+        \vspace{0.3em}
+      \end{block}
+
+      \vspace{0.2em}
+      \begin{exampleblock}{Melhoria Gulosa e Otimalidade}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Em todo estado $s$, $\arg\max_a q^\pi(s,a) = -s = \pi(s)$: a política é \textbf{gulosa} em relação à própria tabela.
+          \item Com $\gamma < 1$ e $\mathcal{S}, \mathcal{A}$ finitos, o operador de Bellman tem \textbf{ponto fixo único} $\implies \pi = \pi^*$ é \textbf{ótima}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: Comparacao de pesos, limitacoes da quantizacao e conclusoes
+% ==============================================================================
+\begin{frame}{5. Comparação de Pesos ($R_u = 2$), Limitações e Conclusões}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Novo Peso de Ação: $R_u = 2$ ($r = -s^2 - 2a^2$)}
+        Sob $\pi(s) = -s$: $v^\pi(0) = 0$ e $v^\pi(\pm 1) = -3.0$. Em $s = 1$:
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Direta ($a=-1$):} custo $1 + 2 = \mathbf{3.0} \implies q^\pi = -3.00$.
+          \item \textbf{Esperar ($a=0$):} custo $1 + 0.9 \cdot 3 = \mathbf{3.7} \implies q^\pi = -3.70$.
+          \item \textbf{Saturada ($a=1$):} $s'=1$, custo $3 + 0.9 \cdot 3 = \mathbf{5.7} \implies q^\pi = -5.70$.
+        \end{itemize}
+        \vspace{0.2em}
+        \centering
+        \small
+        \begin{tabular}{crrr}
+          \toprule
+          $s \backslash a$ & \multicolumn{1}{c}{$-1$} & \multicolumn{1}{c}{$0$} & \multicolumn{1}{c}{$1$} \\
+          \midrule
+          $-1$ & $-5.70$ & $-3.70$ & \cellcolor{softamber}\textbf{$-3.00$} \\
+          $0$  & $-4.70$ & \cellcolor{softamber}\textbf{$0.00$} & $-4.70$ \\
+          $1$  & \cellcolor{softamber}\textbf{$-3.00$} & $-3.70$ & $-5.70$ \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \begin{alertblock}{A Política Muda?}
+        \textbf{Não!} Embora os valores piorem, $\pi^*(s) = -s$ permanece ótima ($-3.00 > -3.70 > -5.70$): esperar em $s=\pm 1$ acumula penalidade de estado indefinidamente ($-10$ se esperar sempre).
+      \end{alertblock}
+
+      \vspace{0.25em}
+      \begin{exampleblock}{Limitações da Quantização \& Conclusões}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Sem ações intermediárias:} ao contrário do LQR contínuo, aumentar $R_u$ não suaviza o ganho ($K^*$); força escolha discreta ($0$ ou $\pm 1$).
+          \item \textbf{Saturação e escala:} estados/ações fora da grade são truncados e a tabela cresce exponencialmente (\emph{maldição da dimensionalidade}).
+          \item \textbf{Conclusão:} RL tabular garante otimalidade exata em MDPs finitos, motivando aproximação de funções (T2) para controle LQR contínuo.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% REFERENCIAS
+% ==============================================================================
+\begin{frame}{Referências Bibliográficas}
+  \begin{block}{Fontes Consultadas}
+    \begin{itemize}\setlength{\itemsep}{6pt}
+      \item \textbf{Material da Disciplina:} \emph{Aprendizado por Reforço e Controle Ótimo LQR --- Dez trabalhos de pesquisa para duplas} (Seção 1 e T1, pp.~1--8, 18).
+      \item \textbf{Resende, T. S.; Angelo, M. M.; Peixoto, A. J.} \emph{Linear Trajectory Tracking with Integral Action based on Reinforcement Learning}. SBAI, 2025. Seção 3 (LQR).
+      \item \textbf{Sutton, R. S.; Barto, A. G.} \emph{Reinforcement Learning: An Introduction}. 2ª ed., MIT Press, 2018.
+      \item \textbf{Bertsekas, D. P.} \emph{Dynamic Programming and Optimal Control}. Athena Scientific.
+      \item \textbf{Amit e Alessandro.} \emph{Reinforcement Learning}, COE731 -- Controle Baseado em Dados, COPPE/UFRJ, 2024 (Slides 2--38).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\end{document}
