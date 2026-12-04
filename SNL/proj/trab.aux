@@ -19,19 +19,35 @@
 \newlabel{eq:lei_theta}{{9}{3}{Controle Adaptativo por Modelo de Referência (Caso de 1\textsuperscript {a} Ordem)}{equation.2.9}{}}
 \newlabel{eq:lei_k}{{10}{3}{Controle Adaptativo por Modelo de Referência (Caso de 1\textsuperscript {a} Ordem)}{equation.2.10}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Controle PI Adaptativo}{3}{subsection.2.2}\protected@file@percent }
-\newlabel{eq:lei_pi_adaptativo}{{11}{3}{Controle PI Adaptativo}{equation.2.11}{}}
-\newlabel{eq:lei_pi_alt}{{12}{3}{Controle PI Adaptativo}{equation.2.12}{}}
-\newlabel{eq:pi_theta1}{{13}{4}{Controle PI Adaptativo}{equation.2.13}{}}
-\newlabel{eq:pi_theta2}{{14}{4}{Controle PI Adaptativo}{equation.2.14}{}}
-\newlabel{eq:pi_theta3}{{15}{4}{Controle PI Adaptativo}{equation.2.15}{}}
+\newlabel{eq:lei_pi_adaptativo}{{12}{3}{Controle PI Adaptativo}{equation.2.12}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Implementação e Resultados}{4}{section.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Configuração da Simulação no MATLAB/Simulink}{4}{subsection.3.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Caso 1: Seguimento de Referência e Convergência Paramétrica}{4}{subsection.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}i) Referência em Onda Quadrada}{4}{subsubsection.3.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}ii) Referência Senoidal de Baixa Frequência}{5}{subsubsection.3.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Caso 2: Variação Abrupta no Polo da Planta (Saltos Paramétricos)}{5}{subsection.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Caso 3: Presença de Dinâmica Não Modelada (Segundo Polo)}{6}{subsection.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Caso 4: Controle PI Adaptativo}{6}{subsection.3.5}\protected@file@percent }
-\bibcite{narendra}{1}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusões}{7}{section.4}\protected@file@percent }
-\gdef \@abspage@last{7}
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:saida_quadrada}{{1a}{4}{Saída $y(t)$ roxo, y\_modelo $y_m(t)$ (amarelo) e referência (azul)}{figure.caption.2}{}}
+\newlabel{sub@fig:saida_quadrada}{{a}{4}{Saída $y(t)$ roxo, y\_modelo $y_m(t)$ (amarelo) e referência (azul)}{figure.caption.2}{}}
+\newlabel{fig:parametros_quadrada}{{1b}{4}{Convergência de $k(t)$ e $\theta (t)$}{figure.caption.2}{}}
+\newlabel{sub@fig:parametros_quadrada}{{b}{4}{Convergência de $k(t)$ e $\theta (t)$}{figure.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Simulação do MRAC para referência quadrada.}}{4}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:mrac_quadrada}{{1}{4}{Simulação do MRAC para referência quadrada}{figure.caption.2}{}}
+\newlabel{fig:saida_senoide}{{2a}{5}{Saída $y(t)$ (roxo), y\_modelo $y_m(t)$ (amarelo) e referência (azul)}{figure.caption.3}{}}
+\newlabel{sub@fig:saida_senoide}{{a}{5}{Saída $y(t)$ (roxo), y\_modelo $y_m(t)$ (amarelo) e referência (azul)}{figure.caption.3}{}}
+\newlabel{fig:parametros_senoide}{{2b}{5}{Convergência de $k(t)$ e $\theta (t)$}{figure.caption.3}{}}
+\newlabel{sub@fig:parametros_senoide}{{b}{5}{Convergência de $k(t)$ e $\theta (t)$}{figure.caption.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Simulação do MRAC para referência senoidal.}}{5}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:mrac_senoide}{{2}{5}{Simulação do MRAC para referência senoidal}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Caso 2: Variação no Polo da Planta (Saltos Paramétricos)}{5}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Resposta da saída $y(t)$ e sinal de controle $v(t)$ para referência em onda quadrada.}}{5}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:onda_quadrada}{{3}{5}{Resposta da saída $y(t)$ e sinal de controle $v(t)$ para referência em onda quadrada}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Caso 3: Presença de Dinâmica Não Modelada (Segundo Polo)}{5}{subsection.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Segundo polo em $s = -1$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul).}}{6}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:onda_quadrada}{{4}{6}{Segundo polo em $s = -1$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul)}{figure.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Segundo polo em $s = -5$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul).}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:onda_quadrada}{{5}{6}{Segundo polo em $s = -5$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul)}{figure.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Segundo polo em $s = -20$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul).}}{7}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:onda_quadrada}{{6}{7}{Segundo polo em $s = -20$: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (roxo) e $y_m(t)$ (azul)}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Caso 4: Controle PI Adaptativo}{7}{subsection.3.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Mudança no polo: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (laranja) e Referência $r(t)$ (azul).}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:onda_quadrada}{{7}{8}{Mudança no polo: Resposta da saída $y(t)$ (amarelo) e sinal de controle $v(t)$ (laranja) e Referência $r(t)$ (azul)}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusões}{8}{section.4}\protected@file@percent }
+\gdef \@abspage@last{8}

@@ -6,9 +6,7 @@
 \contentsline {section}{\numberline {3}Implementação e Resultados}{4}{section.3}%
 \contentsline {subsection}{\numberline {3.1}Configuração da Simulação no MATLAB/Simulink}{4}{subsection.3.1}%
 \contentsline {subsection}{\numberline {3.2}Caso 1: Seguimento de Referência e Convergência Paramétrica}{4}{subsection.3.2}%
-\contentsline {subsubsection}{\numberline {3.2.1}i) Referência em Onda Quadrada}{4}{subsubsection.3.2.1}%
-\contentsline {subsubsection}{\numberline {3.2.2}ii) Referência Senoidal de Baixa Frequência}{5}{subsubsection.3.2.2}%
-\contentsline {subsection}{\numberline {3.3}Caso 2: Variação Abrupta no Polo da Planta (Saltos Paramétricos)}{5}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Caso 3: Presença de Dinâmica Não Modelada (Segundo Polo)}{6}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Caso 4: Controle PI Adaptativo}{6}{subsection.3.5}%
-\contentsline {section}{\numberline {4}Conclusões}{7}{section.4}%
+\contentsline {subsection}{\numberline {3.3}Caso 2: Variação no Polo da Planta (Saltos Paramétricos)}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Caso 3: Presença de Dinâmica Não Modelada (Segundo Polo)}{5}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Caso 4: Controle PI Adaptativo}{7}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Conclusões}{8}{section.4}%

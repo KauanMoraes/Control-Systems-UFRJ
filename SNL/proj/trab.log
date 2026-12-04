@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.3)  26 NOV 2026 21:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.3)  28 NOV 2026 23:07
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -374,8 +374,61 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 )
 \Hy@SectionHShift=\skip54
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 19.
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 29
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2021/09/16 v1.2d Enhanced LaTeX Graphics (DPC,SPQR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2022/03/10 v1.4e Standard LaTeX Graphics (DPC,SPQR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2021/08/11 v1.11 sin cos tan (DPC)
+)
+(/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 107.
+)
+\Gin@req@height=\dimen177
+\Gin@req@width=\dimen178
+)
+(/usr/share/texlive/texmf-dist/tex/latex/float/float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count296
+\float@exts=\toks27
+\float@box=\box54
+\@float@everytoks=\toks28
+\@floatcapt=\box55
+)
+(/usr/share/texlive/texmf-dist/tex/latex/caption/subcaption.sty
+Package: subcaption 2023/07/28 v1.6b Sub-captions (AR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption.sty
+Package: caption 2023/08/05 v3.6o Customizing captions (AR)
+
+(/usr/share/texlive/texmf-dist/tex/latex/caption/caption3.sty
+Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
+\caption@tempdima=\dimen179
+\captionmargin=\dimen180
+\caption@leftmargin=\dimen181
+\caption@rightmargin=\dimen182
+\caption@width=\dimen183
+\caption@indent=\dimen184
+\caption@parindent=\dimen185
+\caption@hangindent=\dimen186
+Package caption Info: Standard document class detected.
+)
+\c@caption@flags=\count297
+\c@continuedfloat=\count298
+Package caption Info: float package is loaded.
+Package caption Info: hyperref package is loaded.
+)
+Package caption Info: New subtype `subfigure' on input line 238.
+\c@subfigure=\count299
+Package caption Info: New subtype `subtable' on input line 238.
+\c@subtable=\count300
+)
+Package hyperref Info: Option `colorlinks' set `true' on input line 22.
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 33
 .
 
 (/usr/share/texmf/tex/latex/lm/t1lmr.fd
@@ -383,30 +436,43 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count296
-\l__pdf_internal_box=\box54
+\l__color_backend_stack_int=\count301
+\l__pdf_internal_box=\box56
 )
-(./trab.aux)
+(./trab.aux
+
+LaTeX Warning: Label `fig:onda_quadrada' multiply defined.
+
+
+LaTeX Warning: Label `fig:onda_quadrada' multiply defined.
+
+
+LaTeX Warning: Label `fig:onda_quadrada' multiply defined.
+
+
+LaTeX Warning: Label `fig:onda_quadrada' multiply defined.
+
+)
 \openout1 = `trab.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 29.
-LaTeX Font Info:    ... okay on input line 29.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -444,59 +510,70 @@ LaTeX Font Info:    ... okay on input line 29.
 
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count297
-\scratchdimen=\dimen177
-\scratchbox=\box55
-\nofMPsegments=\count298
-\nofMParguments=\count299
-\everyMPshowfont=\toks27
-\MPscratchCnt=\count300
-\MPscratchDim=\dimen178
-\MPnumerator=\count301
-\makeMPintoPDFobject=\count302
-\everyMPtoPDFconversion=\toks28
-)
-Package hyperref Info: Link coloring ON on input line 29.
- (./trab.out) (./trab.out)
+\scratchcounter=\count302
+\scratchdimen=\dimen187
+\scratchbox=\box57
+\nofMPsegments=\count303
+\nofMParguments=\count304
+\everyMPshowfont=\toks29
+\MPscratchCnt=\count305
+\MPscratchDim=\dimen188
+\MPnumerator=\count306
+\makeMPintoPDFobject=\count307
+\everyMPtoPDFconversion=\toks30
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+Package hyperref Info: Link coloring ON on input line 33.
+
+(./trab.out) (./trab.out)
 \@outlinefile=\write3
 \openout3 = `trab.out'.
 
+Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: End \AtBeginDocument code.
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 3
-2.
+6.
  (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 3
-2.
+6.
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-32.
+36.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-32.
+36.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 32.
+(Font)              <12> on input line 36.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 32.
+(Font)              <8> on input line 36.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 32.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 32.
+(Font)              <6> on input line 36.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 36.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 32.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 36.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -515,49 +592,113 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 dvips/lm/lm-ec.enc}]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\mathsurround' on input line 49.
+(hyperref)                removing `\mathsurround' on input line 53.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\z@' on input line 49.
+(hyperref)                removing `\z@' on input line 53.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `superscript' on input line 49.
+(hyperref)                removing `superscript' on input line 53.
 
 [2{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dv
 ips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}]
-[3{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}] [4] [5] [6] [7]
-(./trab.aux)
+[3{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
+<Figures/camr/1 quadrada.jpeg, id=111, 1606.0pt x 1045.9075pt>
+File: Figures/camr/1 quadrada.jpeg Graphic file (type jpg)
+<use Figures/camr/1 quadrada.jpeg>
+Package pdftex.def Info: Figures/camr/1 quadrada.jpeg  used on input line 158.
+(pdftex.def)             Requested size: 218.51521pt x 142.30856pt.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 159.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 159.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 159.
+<Figures/camr/1 quadrada params.jpeg, id=112, 1606.0pt x 1045.9075pt>
+File: Figures/camr/1 quadrada params.jpeg Graphic file (type jpg)
+<use Figures/camr/1 quadrada params.jpeg>
+Package pdftex.def Info: Figures/camr/1 quadrada params.jpeg  used on input lin
+e 165.
+(pdftex.def)             Requested size: 218.51521pt x 142.30856pt.
+<Figures/camr/1 senoide.jpeg, id=113, 1606.0pt x 1042.89626pt>
+File: Figures/camr/1 senoide.jpeg Graphic file (type jpg)
+<use Figures/camr/1 senoide.jpeg>
+Package pdftex.def Info: Figures/camr/1 senoide.jpeg  used on input line 177.
+(pdftex.def)             Requested size: 218.51521pt x 141.89885pt.
+<Figures/camr/1 senoide params.jpeg, id=114, 1606.0pt x 1042.89626pt>
+File: Figures/camr/1 senoide params.jpeg Graphic file (type jpg)
+<use Figures/camr/1 senoide params.jpeg>
+Package pdftex.def Info: Figures/camr/1 senoide params.jpeg  used on input line
+ 184.
+(pdftex.def)             Requested size: 218.51521pt x 141.89885pt.
+ [4 <./Figures/camr/1 quadrada.jpeg> <./Figures/camr/1 quadrada params.jpeg>]
+<Figures/camr/2.jpeg, id=125, 1288.815pt x 723.70375pt>
+File: Figures/camr/2.jpeg Graphic file (type jpg)
+<use Figures/camr/2.jpeg>
+Package pdftex.def Info: Figures/camr/2.jpeg  used on input line 200.
+(pdftex.def)             Requested size: 386.96027pt x 217.28947pt.
+<Figures/camr/3 polo 1.jpeg, id=126, 1288.815pt x 717.68124pt>
+File: Figures/camr/3 polo 1.jpeg Graphic file (type jpg)
+<use Figures/camr/3 polo 1.jpeg>
+Package pdftex.def Info: Figures/camr/3 polo 1.jpeg  used on input line 216.
+(pdftex.def)             Requested size: 386.96027pt x 215.48125pt.
+ [5 <./Figures/camr/1 senoide.jpeg> <./Figures/camr/1 senoide params.jpeg> <./F
+igures/camr/2.jpeg>]
+<Figures/camr/3 polo 5.jpeg, id=134, 1293.83376pt x 718.685pt>
+File: Figures/camr/3 polo 5.jpeg Graphic file (type jpg)
+<use Figures/camr/3 polo 5.jpeg>
+Package pdftex.def Info: Figures/camr/3 polo 5.jpeg  used on input line 222.
+(pdftex.def)             Requested size: 386.96027pt x 214.93822pt.
+<Figures/camr/3 polo 20.jpeg, id=135, 1289.81876pt x 735.74875pt>
+File: Figures/camr/3 polo 20.jpeg Graphic file (type jpg)
+<use Figures/camr/3 polo 20.jpeg>
+Package pdftex.def Info: Figures/camr/3 polo 20.jpeg  used on input line 228.
+(pdftex.def)             Requested size: 386.96027pt x 220.72632pt.
+
+[6 <./Figures/camr/3 polo 1.jpeg> <./Figures/camr/3 polo 5.jpeg>]
+<Figures/pi adapt/4 padrao.jpeg, id=142, 1606.0pt x 1055.945pt>
+File: Figures/pi adapt/4 padrao.jpeg Graphic file (type jpg)
+<use Figures/pi adapt/4 padrao.jpeg>
+Package pdftex.def Info: Figures/pi adapt/4 padrao.jpeg  used on input line 245
+.
+(pdftex.def)             Requested size: 386.96027pt x 254.41483pt.
+ [7 <./Figures/camr/3 polo 20.jpeg>] [8 <./Figures/pi adapt/4 padrao.jpeg>] (./
+trab.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
+
+
+LaTeX Warning: There were multiply-defined labels.
+
 Package rerunfilecheck Info: File `trab.out' has not changed.
-(rerunfilecheck)             Checksum: 1471C5A1FBA1DA42EFBC7961E9D844B5;3363.
+(rerunfilecheck)             Checksum: F2BE6E50A14DBFB94F0C6C526EF42557;2777.
  ) 
 Here is how much of TeX's memory you used:
- 12030 strings out of 476162
- 184734 string characters out of 5794814
- 1939975 words of memory out of 5000000
- 33830 multiletter control sequences out of 15000+600000
- 612641 words of font info for 71 fonts, out of 8000000 for 9000
+ 13992 strings out of 476162
+ 222479 string characters out of 5794814
+ 1938975 words of memory out of 5000000
+ 35749 multiletter control sequences out of 15000+600000
+ 627662 words of font info for 87 fonts, out of 8000000 for 9000
  16 hyphenation exceptions out of 8191
- 75i,9n,79p,794b,577s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,768b,595s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx8.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmmi10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi6.pfb></usr/shar
-e/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm
-/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/
-fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.p
-fb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/t
-ype1/public/lm/lmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
-onts/symbols/msbm10.pfb>
-Output written on trab.pdf (7 pages, 255979 bytes).
+e/texmf/fonts/type1/public/lm/lmmi7.pfb></usr/share/texmf/fonts/type1/public/lm
+/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmr10.pfb></usr/share/texmf/
+fonts/type1/public/lm/lmr12.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.pf
+b></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/ty
+pe1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on trab.pdf (8 pages, 1396727 bytes).
 PDF statistics:
- 228 PDF objects out of 1000 (max. 8388607)
+ 240 PDF objects out of 1000 (max. 8388607)
  187 compressed objects within 2 object streams
- 42 named destinations out of 1000 (max. 500000)
- 105 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 45 named destinations out of 1000 (max. 500000)
+ 134 words of extra memory for PDF output out of 10000 (max. 10000000)
 
