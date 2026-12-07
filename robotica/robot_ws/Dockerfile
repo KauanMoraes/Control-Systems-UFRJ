@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
     ros-jazzy-xacro ros-jazzy-rclpy \
     liburdfdom-tools \
     python3-pykdl \
+    python3-pip python3-dev build-essential ros-jazzy-urdfdom-py \
     python3-scipy python3-opencv \
     python3-matplotlib python3-numpy \
     python3-colcon-common-extensions \
@@ -19,7 +20,8 @@ RUN apt-get update && apt-get install -y \
     sudo git openssh-client \
     nano vim tmux \
     bash-completion \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* 
+    # && python3 -m pip install --no-cache-dir --break-system-packages "numpy<2" roboticstoolbox-python
 
 # ---------- Configuração do Usuário (espelha UID/GID do host) ----------
 ARG USERNAME=kauan_moraes
