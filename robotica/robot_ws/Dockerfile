@@ -23,6 +23,31 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/* 
     # && python3 -m pip install --no-cache-dir --break-system-packages "numpy<2" roboticstoolbox-python
 
+# 1. Instala o gerador de stubs e cria os arquivos .pyi do PyKDL em uma pasta global
+RUN python3 -m pip install --no-cache-dir --break-system-packages pybind11-stubgen \
+    && pybind11-stubgen PyKDL -o /usr/local/share/typings
+
+# 2. Configura o VS Code para instalar Python/Pylance e reconhecer o PyKDL automaticamente
+LABEL devcontainer.metadata='[{ \
+  "customizations": { \
+    "vscode": { \
+      "extensions": [ \
+        "ms-python.python", \
+        "ms-python.vscode-pylance" \
+      ], \
+      "settings": { \
+        "python.languageServer": "Pylance", \
+        "python.defaultInterpreterPath": "/usr/bin/python3", \
+        "python.analysis.stubPath": "/usr/local/share/typings", \
+        "python.analysis.extraPaths": [ \
+          "/opt/ros/jazzy/lib/python3.12/site-packages", \
+          "/usr/lib/python3/dist-packages" \
+        ] \
+      } \
+    } \
+  } \
+}]'
+
 # ---------- Configuração do Usuário (espelha UID/GID do host) ----------
 ARG USERNAME=kauan_moraes
 ARG UID=1000

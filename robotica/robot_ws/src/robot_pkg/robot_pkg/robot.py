@@ -9,13 +9,13 @@ class RobotNode(Node):
     def __init__(self):
         super().__init__('robot_node')
         self.get_logger().info('Robot Node has been started.')
-        self.create_subscription(String, "urdfpath_topic", self.construir_robo)
+        self.create_subscription(String, "urdfpath_topic", self.construir_robo,10)
 
     def compute_jacobian(self, q):
         pass
 
 
-    def construir_chain_kdl(robot: urdf_parser.URDF, base_link: str, tip_link: str) -> PyKDL.Chain:
+    def construir_chain_kdl(self, robot: urdf_parser.URDF, base_link: str, tip_link: str) -> PyKDL.Chain:
         chain = PyKDL.Chain()
         nomes_juntas = robot.get_chain(base_link, tip_link, joints=True, links=False, fixed=True)
 
@@ -71,7 +71,7 @@ class RobotNode(Node):
 
 
 # Substitua pelos nomes exatos dos links no seu arquivo URDF
-robot = urdf_parser.URDF.from_file("/robot.urdf")
+robot = urdf_parser.URDF.from_xml_file("/robot.urdf")
 chain = robot.get_chain("base_link", "tcp_link")
 n_juntas = chain.getNrOfJoints()
 
