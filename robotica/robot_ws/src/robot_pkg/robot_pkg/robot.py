@@ -21,13 +21,15 @@ class RobotNode(Node):
 
         for nome in nomes_juntas:
             joint = robot.joint_map[nome]
-
+            
             # transformação parent -> joint (trata casos onde <origin> foi omitido no URDF)
-            xyz = joint.origin.xyz if (joint.origin and joint.origin.xyz) else [0.0, 0.0, 0.0]
-            rpy = joint.origin.rpy if (joint.origin and joint.origin.rpy) else [0.0, 0.0, 0.0]
+            if (joint.origin and joint.origin.xyz and joint.origin.rpy):
+                xyz = joint.origin.xyz 
+                rpy = joint.origin.rpy
+            else: raise ValueError(f"Joint {joint.name} does not have a valid origin.")
             transformh = PyKDL.Frame(PyKDL.Rotation.RPY(*rpy), PyKDL.Vector(*xyz))
 
-            # Eixo da junta rotacionado para o frame do segmento
+            # Eixo da junta rotacionado para o frame do segmento          rpy = [float(v) for v in origin_el.attrib      rpy = [float(v) for v in origin_el.attrib  rpy = [float(v) for v in origin_el.attrib
             eixo_local = PyKDL.Vector(*(joint.axis if joint.axis else [1.0, 0.0, 0.0]))
             eixo = transformh.M * eixo_local
 

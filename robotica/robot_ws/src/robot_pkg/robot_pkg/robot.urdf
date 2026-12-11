@@ -1,42 +1,44 @@
 <robot name="robot_arm">
-    <link name="link1"/>
-    <link name="link2"/>
-    <link name="link3"/>
-    <link name="link4"/>
-    <link name="link5"/>
-    <link name="link6"/>
+    <link name="lR1"/>
+    <link name="lR2"/>
+    <link name="lR3"/>
+    <link name="lR4"/>
+    <link name="lR5"/>
+    <link name="lR6"/>
+    <link name="lT1"/>
+    <link name="lT2"/>
     
     <joint name="joint1" type="continuous">
-        <parent link="link1"/>
-        <child link= "link2"/>
+        <parent link="lR1"/>
+        <child link= "lR2"/>
         <origin xyz="1 0 0" rpy="0 0 0"/>
         <axis xyz="0 0 1"/>
     </joint> 
 
         <joint name="joint2" type="continuous">
-        <parent link="link2"/>
-        <child link= "link3"/>
+        <parent link="lR2"/>
+        <child link= "lR3"/>
         <origin xyz="1 0 0" rpy="0 0 0"/>
         <axis xyz="0 0 1"/>
     </joint> 
 
     <joint name="joint3" type="continuous">
-        <parent link="link3"/>
-        <child link= "link4"/>
+        <parent link="lR3"/>
+        <child link= "lR4"/>
         <origin xyz="1 0 0" rpy="0 0 0"/>
         <axis xyz="0 0 1"/>
     </joint> 
 
     <joint name="joint4" type="continuous">
-        <parent link="link4"/>
-        <child link= "link5"/>
+        <parent link="lR4"/>
+        <child link= "lR5"/>
         <origin xyz="1 0 0" rpy="0 0 0"/>
         <axis xyz="0 0 1"/>
     </joint> 
 
     <joint name="joint5" type="continuous">
-        <parent link="link5"/>
-        <child link= "link6"/>
+        <parent link="lR5"/>
+        <child link= "lR6"/>
         <origin xyz="1 0 0" rpy="0 0 0"/>
         <axis xyz="0 0 1"/>
     </joint> 
