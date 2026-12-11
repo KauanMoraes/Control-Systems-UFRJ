@@ -1,48 +1,98 @@
+<?xml version="1.0" ?>
 <robot name="robot_arm">
+    <!-- Manipulador 6R -->
+    <link name="base_link"/>
     <link name="lR1"/>
     <link name="lR2"/>
     <link name="lR3"/>
     <link name="lR4"/>
     <link name="lR5"/>
     <link name="lR6"/>
+    <link name="flange"/>
+    <link name="tcp_link"/>
+
+    <joint name="joint_a1" type="revolute">
+        <origin rpy="0 0 0" xyz="0 0 0.400"/>
+        <parent link="base_link"/>
+        <child link="lR1"/>
+        <axis xyz="0 0 -1"/>
+        <limit effort="0" lower="-2.9670597283903604" upper="2.9670597283903604" velocity="5.235987755982989"/>
+    </joint>
+    <joint name="joint_a2" type="revolute">
+        <origin rpy="0 0 0" xyz="0.025 0 0"/>
+        <parent link="lR1"/>
+        <child link="lR2"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="0" lower="-3.3161255787892263" upper="0.7853981633974483" velocity="3.9269908169872414"/>
+    </joint>
+    <joint name="joint_a3" type="revolute">
+        <origin rpy="0 0 0" xyz="0.560 0 0"/>
+        <parent link="lR2"/>
+        <child link="lR3"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="0" lower="-2.0943951023931953" upper="2.722713633111154" velocity="3.9269908169872414"/>
+    </joint>
+    <joint name="joint_a4" type="revolute">
+        <origin rpy="0 0 0" xyz="0 0 0.035"/>
+        <parent link="lR3"/>
+        <child link="lR4"/>
+        <axis xyz="-1 0 0"/>
+        <limit effort="0" lower="-3.2288591161895095" upper="3.2288591161895095" velocity="6.649704450098396"/>
+    </joint>
+    <joint name="joint_a5" type="revolute">
+        <origin rpy="0 0 0" xyz="0.515 0 0"/>
+        <parent link="lR4"/>
+        <child link="lR5"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="0" lower="-2.0943951023931953" upper="2.0943951023931953" velocity="5.427973973702365"/>
+    </joint>
+    <joint name="joint_a6" type="revolute">
+        <origin rpy="0 0 0" xyz="0.080 0 0"/>
+        <parent link="lR5"/>
+        <child link="lR6"/>
+        <axis xyz="-1 0 0"/>
+        <limit effort="0" lower="-6.1086523819801535" upper="6.1086523819801535" velocity="8.587019919812102"/>
+    </joint>
+    <joint name="joint_a6-flange" type="fixed">
+        <parent link="lR6"/>
+        <child link="flange"/>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+    </joint>
+    <!-- Ajuste o xyz/rpy abaixo se a tocha de soldagem tiver offset definido -->
+    <joint name="flange-tcp" type="fixed">
+        <parent link="flange"/>
+        <child link="tcp_link"/>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+    </joint>
+
+    <!-- Mesa Posicionadora 2R (T_at e T_t,de do Trabalho 1) -->
+    <link name="table_base"/>
     <link name="lT1"/>
     <link name="lT2"/>
-    
-    <joint name="joint1" type="continuous">
-        <parent link="lR1"/>
-        <child link= "lR2"/>
-        <origin xyz="1 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 1"/>
-    </joint> 
+    <link name="deposition_link"/>
 
-        <joint name="joint2" type="continuous">
-        <parent link="lR2"/>
-        <child link= "lR3"/>
-        <origin xyz="1 0 0" rpy="0 0 0"/>
+    <joint name="base_link-table_base" type="fixed">
+        <origin rpy="0 0 3.141592653589793" xyz="0.90 0.0 -0.48"/>
+        <parent link="base_link"/>
+        <child link="table_base"/>
+    </joint>
+    <joint name="table_base-t1" type="revolute">
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <parent link="table_base"/>
+        <child link="lT1"/>
+        <axis xyz="0 1 0"/>
+        <limit effort="0" lower="-3.141592653589793" upper="3.141592653589793" velocity="1.5707963267948966"/>
+    </joint>
+    <joint name="t1-t2" type="revolute">
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <parent link="lT1"/>
+        <child link="lT2"/>
         <axis xyz="0 0 1"/>
-    </joint> 
-
-    <joint name="joint3" type="continuous">
-        <parent link="lR3"/>
-        <child link= "lR4"/>
-        <origin xyz="1 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 1"/>
-    </joint> 
-
-    <joint name="joint4" type="continuous">
-        <parent link="lR4"/>
-        <child link= "lR5"/>
-        <origin xyz="1 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 1"/>
-    </joint> 
-
-    <joint name="joint5" type="continuous">
-        <parent link="lR5"/>
-        <child link= "lR6"/>
-        <origin xyz="1 0 0" rpy="0 0 0"/>
-        <axis xyz="0 0 1"/>
-    </joint> 
+        <limit effort="0" lower="-3.141592653589793" upper="3.141592653589793" velocity="1.5707963267948966"/>
+    </joint>
+    <joint name="t2-deposition" type="fixed">
+        <origin rpy="0 0 0" xyz="0.0 0.0 0.1"/>
+        <parent link="lT2"/>
+        <child link="deposition_link"/>
+    </joint>
 </robot>
-
-
-
