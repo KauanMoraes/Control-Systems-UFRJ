@@ -25,6 +25,8 @@ class TrajectoryNode(Node):
             [ 0.04, 0.04, 0.0],  # Waypoint 9
             [-0.04, 0.04, 0.0],  # Waypoint 10
         ], dtype=float)
+        l_times=[2.2]+4*[0.7,2.2]
+        self.traj_times = np.array([2.2]+4*[0.7,2.2])
 
         # Parâmetros do perfil trapezoidal
         self.v_c = 0.02  # Velocidade de cruzeiro (m/s)
@@ -40,7 +42,9 @@ class TrajectoryNode(Node):
         self.finished_logged = False
         self.create_timer(self.dt, self.publish_trajectory)
 
-
+    def move_direita(self, p0: np.ndarray) -> np.ndarray:
+        """Move o TCP para a direita (eixo y de F_{de}) em 0.01 m."""
+        return p0 + np.array([0.0, 0.01, 0.0])
 
     def _eval_trapezoidal(self, seg: dict, tau: float) -> tuple[float, float]:
         """Calcula deslocamento s(tau) e velocidade escalar ds(tau) analiticamente."""
@@ -75,6 +79,19 @@ class TrajectoryNode(Node):
                 ds = self.a_c * dt_rem
 
         return s, ds
+    
+
+    def compute_trajectory_segments(self, t_seg:float):
+        self.timems = (self.get_clock().now()-self.start_time).nanoseconds * 1e-6
+        t_seg = self.timems%2900
+        if t_seg > 2200: t_seg = t_seg%2200
+        if t_seg <= self.t_c:
+            vel = self.a_c * self.t_c
+        elif t_seg >= seg.duration - self.t_c:
+            vel = self.a_c * (seg.duration - t_seg)
+        else:
+            vel = self.v_c
+
 
     def publish_trajectory(self):
         now = self.get_clock().now()

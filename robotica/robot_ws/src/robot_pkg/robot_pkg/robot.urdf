@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <robot name="robot_arm">
-    <!-- Manipulador 6R -->
+    <!-- Manipulador 6R (base_link = F_ab) -->
     <link name="base_link"/>
     <link name="lR1"/>
     <link name="lR2"/>
@@ -58,7 +58,7 @@
         <child link="flange"/>
         <origin rpy="0 0 0" xyz="0 0 0"/>
     </joint>
-    <!-- Ajuste o xyz/rpy abaixo se a tocha de soldagem tiver offset definido -->
+    <!-- Transformação flange -> TCP da tocha (F_t). Ajuste xyz/rpy conforme a folha de dados -->
     <joint name="flange-tcp" type="fixed">
         <parent link="flange"/>
         <child link="tcp_link"/>

@@ -10,13 +10,14 @@ from std_msgs.msg import String
 class RobotNode(Node):
     def __init__(self):
         super().__init__('robot_node')
-        self.declare_parameter('urdf_path', './src/robot_pkg/robot_pkg/robot.urdf')
-        self.declare_parameter('base_link', 'base_link')
-        self.declare_parameter('tip_link', 'flange')
+        self.declare_parameter('urdf_path', 'src/robot_pkg/robot_pkg/robot.urdf')
+        self.declare_parameter('base_link', 'deposition_link')
+        self.declare_parameter('tip_link', 'tcp_link')
 
-        self.chain = None
-        self.fk_solver = None
-        self.jac_solver = None
+        # # self.chain = None
+        # self.joint_names = []
+        # # self.fk_solver = None
+        # # self.jac_solver = None
 
         self.create_subscription(String, 'urdfpath_topic', self.construir_robo_callback, 10)
         self.get_logger().info('RobotNode iniciado. Aguardando URDF via parâmetro ou "urdfpath_topic"...')
@@ -24,46 +25,78 @@ class RobotNode(Node):
         urdf_param = self.get_parameter('urdf_path').get_parameter_value().string_value
         if urdf_param:
             self.carregar_e_testar_urdf(urdf_param)
+            
+    def obter_caminho_links(self, robot: urdf_parser.URDF, start_link: str, end_link: str) -> list[str]:
+        """Retorna a sequência ordenada de links entre quaisquer dois links da árvore URDF."""
+        ancestrais_start = [start_link]
+        atual = start_link
+        while atual in robot.parent_map:
+            atual = robot.parent_map[atual][1]
+            ancestrais_start.append(atual)
+
+        ancestrais_end = [end_link]
+        atual = end_link
+        while atual in robot.parent_map:
+            atual = robot.parent_map[atual][1]
+            ancestrais_end.append(atual)
+
+        set_start = set(ancestrais_start)
+        lca = next((lnk for lnk in ancestrais_end if lnk in set_start), None)
+        if lca is None:
+            raise ValueError(f'Os links "{start_link}" e "{end_link}" não pertencem à mesma árvore URDF.')
+
+        # Trecho que sobe de start_link até o LCA + trecho que desce do LCA até end_link
+        subida = list(reversed(robot.get_chain(lca, start_link, joints=False, links=True)))
+        descida = robot.get_chain(lca, end_link, joints=False, links=True)
+        return subida + descida[1:]
 
     def construir_chain_kdl(self, robot: urdf_parser.URDF, base_link: str, tip_link: str) -> PyKDL.Chain:
         chain = PyKDL.Chain()
-        nomes_juntas = robot.get_chain(base_link, tip_link, joints=True, links=False, fixed=True)
+        self.joint_names = []
 
-        for nome in nomes_juntas:
-            joint = robot.joint_map[nome]
+        links_caminho = self.obter_caminho_links(robot, base_link, tip_link)
 
+        for i in range(len(links_caminho) - 1):
+            curr_link = links_caminho[i]
+            next_link = links_caminho[i + 1]
+
+            # Verifica se o passo desce (parent -> child) ou sobe (child -> parent) na árvore URDF
+            if next_link in robot.parent_map and robot.parent_map[next_link][1] == curr_link: #se curr_link é pai
+                joint_name = robot.parent_map[next_link][0]
+                reverse = False
+            elif curr_link in robot.parent_map and robot.parent_map[curr_link][1] == next_link:
+                joint_name = robot.parent_map[curr_link][0]
+                reverse = True
+            else:
+                raise RuntimeError(f'Não foi possível conectar "{curr_link}" a "{next_link}" no URDF.')
+
+            joint = robot.joint_map[joint_name]
             xyz = joint.origin.xyz if (joint.origin and joint.origin.xyz is not None) else [0.0, 0.0, 0.0]
             rpy = joint.origin.rpy if (joint.origin and joint.origin.rpy is not None) else [0.0, 0.0, 0.0]
             transformh = PyKDL.Frame(PyKDL.Rotation.RPY(*rpy), PyKDL.Vector(*xyz))
-
             eixo_local = PyKDL.Vector(*(joint.axis if joint.axis is not None else [1.0, 0.0, 0.0]))
-            eixo = transformh.M * eixo_local
+
+            if not reverse:
+                # Sentido normal: parent -> child
+                f_tip = transformh
+                origem_junta = transformh.p
+                eixo_junta = transformh.M * eixo_local
+            else:
+                # Sentido inverso: child -> parent => T_C_P(q) = Rot(-a_local, q) * F0^{-1}
+                f_tip = transformh.Inverse()
+                origem_junta = PyKDL.Vector(0.0, 0.0, 0.0)
+                eixo_junta = -eixo_local
 
             if joint.type in ('revolute', 'continuous'):
-                kdl_joint = PyKDL.Joint(joint.name, transformh.p, eixo, PyKDL.Joint.RotAxis)
+                kdl_joint = PyKDL.Joint(joint.name, origem_junta, eixo_junta, PyKDL.Joint.RotAxis)
+                self.joint_names.append(joint.name)
             elif joint.type == 'prismatic':
-                kdl_joint = PyKDL.Joint(joint.name, transformh.p, eixo, PyKDL.Joint.TransAxis)
+                kdl_joint = PyKDL.Joint(joint.name, origem_junta, eixo_junta, PyKDL.Joint.TransAxis)
+                self.joint_names.append(joint.name)
             else:
                 kdl_joint = PyKDL.Joint(joint.name)
 
-            inercia = PyKDL.RigidBodyInertia()
-            child_link = robot.link_map.get(joint.child)
-            if child_link and child_link.inertial:
-                ine = child_link.inertial
-                massa = ine.mass if ine.mass else 0.0
-                c_xyz = ine.origin.xyz if (ine.origin and ine.origin.xyz is not None) else [0.0, 0.0, 0.0]
-                c_rpy = ine.origin.rpy if (ine.origin and ine.origin.rpy is not None) else [0.0, 0.0, 0.0]
-                f_com = transformh * PyKDL.Frame(PyKDL.Rotation.RPY(*c_rpy), PyKDL.Vector(*c_xyz))
-                rot_ine = (
-                    PyKDL.RotationalInertia(
-                        ine.inertia.ixx, ine.inertia.iyy, ine.inertia.izz,
-                        ine.inertia.ixy, ine.inertia.ixz, ine.inertia.iyz,
-                    )
-                    if ine.inertia else PyKDL.RotationalInertia()
-                )
-                inercia = f_com * PyKDL.RigidBodyInertia(massa, PyKDL.Vector(), rot_ine)
-
-            chain.addSegment(PyKDL.Segment(joint.child, kdl_joint, transformh, inercia))
+            chain.addSegment(PyKDL.Segment(next_link, kdl_joint, f_tip))
 
         return chain
 
@@ -85,9 +118,26 @@ class RobotNode(Node):
         self.jac_solver.JntToJac(q_kdl, jac_kdl)
         return np.array([[jac_kdl[i, j] for j in range(n)] for i in range(6)])
 
-    def compute_xdot(self, q_vec: np.ndarray, qdot_vec: np.ndarray) -> np.ndarray:
-        J = self.compute_jacobian(q_vec)
-        return J @ np.asarray(qdot_vec, dtype=float)
+    def compute_kinematic_control(
+        self,
+        q_vec: np.ndarray,
+        frame_desejado: PyKDL.Frame,
+        xdot_d: np.ndarray,
+        K: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Calcula u = J(q)^dagger * (xdot_d + K * e) no espaço de 8 juntas."""
+        frame_atual = self.compute_fk(q_vec)
+        # Erro 6D [dx, dy, dz, rx, ry, rz] expresso em deposition_link (mesmo frame do Jacobiano)
+        twist_erro = PyKDL.diff(frame_atual, frame_desejado)
+        erro = np.array([
+            twist_erro.vel[0], twist_erro.vel[1], twist_erro.vel[2],
+            twist_erro.rot[0], twist_erro.rot[1], twist_erro.rot[2],
+        ])
+
+        J = self.compute_jacobian(q_vec)      # (6 x 8)
+        J_pinv = np.linalg.pinv(J)            # (8 x 6)
+        u = J_pinv @ (xdot_d + K @ erro)      # (8,)
+        return u, erro
 
     def carregar_e_testar_urdf(self, urdf_path: str):
         if not os.path.isfile(urdf_path):
@@ -103,30 +153,36 @@ class RobotNode(Node):
         self.jac_solver = PyKDL.ChainJntToJacSolver(self.chain)
 
         n_juntas = self.chain.getNrOfJoints()
-        n_seg = self.chain.getNrOfSegments()
         self.get_logger().info(
-            f'Chain "{base_link}" -> "{tip_link}" construída: {n_seg} segmentos, {n_juntas} juntas móveis.'
+            f'Chain "{base_link}" -> "{tip_link}": {self.chain.getNrOfSegments()} segmentos, '
+            f'{n_juntas} juntas móveis.'
         )
+        self.get_logger().info(f'Ordem das juntas no vetor q (8D): {self.joint_names}')
 
-        # Teste 1: Configuração zero (q = 0)
+        # Teste 1: q = 0 (8 juntas)
         q_zero = np.zeros(n_juntas)
         pose_zero = self.compute_fk(q_zero)
         self.get_logger().info(
-            f'[Teste q=0] Posição TCP (m): [{pose_zero.p[0]:.4f}, {pose_zero.p[1]:.4f}, {pose_zero.p[2]:.4f}]'
+            f'[q=0] Posição TCP em F_de (m): '
+            f'[{pose_zero.p[0]:.4f}, {pose_zero.p[1]:.4f}, {pose_zero.p[2]:.4f}]'
         )
 
-        # Teste 2: Configuração arbitrária + Jacobiano + Pseudoinversa
-        q_teste = np.array([0.0, -0.5, 0.5, 0.0, 0.5, 0.0][:n_juntas])
-        pose_teste = self.compute_fk(q_teste)
+        # Teste 2: Jacobiano (6x8), Pseudoinversa (8x6) e lei de controle para o Waypoint 1
+        q_teste = np.array([0.0, 0.0, 0.0, -0.5, 0.5, 0.0, 0.5, 0.0])
         J = self.compute_jacobian(q_teste)
         J_pinv = np.linalg.pinv(J)
-        xdot_teste = self.compute_xdot(q_teste, np.full(n_juntas, 0.05))
 
-        self.get_logger().info(
-            f'[Teste q={q_teste.tolist()}] Posição TCP (m): [{pose_teste.p[0]:.4f}, {pose_teste.p[1]:.4f}, {pose_teste.p[2]:.4f}]'
+        # Waypoint 1 do PDF: p_dt = [0.04, 0, 0], roll=pi, pitch=0, yaw=pi/2
+        frame_wp1 = PyKDL.Frame(
+            PyKDL.Rotation.RPY(np.pi, 0.0, np.pi / 2.0),
+            PyKDL.Vector(0.04, 0.0, 0.0),
         )
-        self.get_logger().info(f'Shape Jacobiano: {J.shape} | Posto: {np.linalg.matrix_rank(J)} | J_pinv: {J_pinv.shape}')
-        self.get_logger().info(f'xdot para qdot=0.05 rad/s: {np.round(xdot_teste, 4).tolist()}')
+        K = np.diag([0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+        u, erro = self.compute_kinematic_control(q_teste, frame_wp1, np.zeros(6), K)
+
+        self.get_logger().info(f'Shape J: {J.shape} | Posto: {np.linalg.matrix_rank(J)} | Shape J_pinv: {J_pinv.shape}')
+        self.get_logger().info(f'Erro até WP1: {np.round(erro, 4).tolist()}')
+        self.get_logger().info(f'Comando u (8D rad/s): {np.round(u, 4).tolist()}')
 
     def construir_robo_callback(self, msg: String):
         self.carregar_e_testar_urdf(msg.data.strip())
