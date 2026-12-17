@@ -25,7 +25,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'robot_node = robot_pkg.robot:main'
+            'robot_node = robot_pkg.robot:main',
+            'traj_node = robot_pkg.trajectory:main'
         ],
     },
 )
