@@ -32,7 +32,7 @@ class Segmento():
 class TrajectoryNode(Node):
     def __init__(self):
         super().__init__('trajectory_node')
-
+        self.get_logger().info("TrajectoryNode iniciado\n")
         self.vel = None
         self.pos = None
         # Waypoints da trajetória zigue-zague expressos em F_{de} (em metros)
@@ -57,18 +57,19 @@ class TrajectoryNode(Node):
         self.pose_pub_ = self.create_publisher(PoseStamped, '/desired_pose', 10)
         self.twist_pub_ = self.create_publisher(TwistStamped, '/desired_twist', 10)
 
-        self.dt = 0.01  # 100 Hz
+        self.dt = 0.001  # 1000 Hz
         self.start_time = self.get_clock().now().nanoseconds * 1e-9
-        self.t_start_seg = self.start_time
         self.finished_logged = False
         self.create_timer(self.dt, self.publish_trajectory)
+        self.t_start_seg = self.get_clock().now().nanoseconds * 1e-9
 
     def mudar_seg(self):
-        self.get_logger().info(f"Troca de Segmento t = {self.get_clock().now().nanoseconds}")
         if self.seg.numero+1==len(self.l_segs):
             self.get_logger().info(f"Trajeto finalizou")
             self.finished_logged=True
             self.vel = np.zeros(3)
+            return
+        self.get_logger().info(f"\n Troca para Segmento {self.seg.numero+1} t = {self.get_clock().now().nanoseconds*1e-9-self.t_start_seg:.3f},pos = {self.pos}, vel = {self.vel}")
         self.seg = self.l_segs[self.seg.numero+1]
         self.t_start_seg = self.get_clock().now().nanoseconds*1e-9
     
@@ -77,23 +78,31 @@ class TrajectoryNode(Node):
         if self.finished_logged: 
             return
         self.time_seg = (self.get_clock().now().nanoseconds * 1e-9-self.t_start_seg)
-        self.pos= self.waypoints_de[self.seg.numero]
+        if self.time_seg>self.seg.duration:
+            self.mudar_seg()
+            return
         if self.time_seg <= self.seg.tc:
-            self.vel = self.seg.ac * self.seg.tc
-            self.pos+= self.time_seg**2*self.seg.ac/2
+            self.pos= self.time_seg**2*self.seg.ac/2
+            self.vel = self.seg.ac * self.time_seg
         elif self.time_seg >= self.seg.duration - self.seg.tc:
-            self.vel = self.seg.ac * (self.seg.duration - self.seg.tc)
-            self.pos+= self.seg.dist - np.abs(self.seg.ac)*(self.seg.duration-self.time_seg)**2/2
+            self.pos= self.seg.dist - self.seg.ac*(self.seg.duration-self.time_seg)**2/2
+            self.vel = self.seg.ac * (self.seg.duration - self.time_seg)
         else:
+            self.pos= self.seg.tc**2*self.seg.ac/2 + self.seg.vc * (self.time_seg-self.seg.tc)
             self.vel = self.seg.vc
-            self.pos+= self.time_seg**2*self.seg.ac/2 + self.seg.vc * (self.time_seg-self.seg.tc)
+        self.pos+= self.waypoints_de[self.seg.numero]
+        #Alternativa    
+        #self.pos1+=self.vel*self.dt
+                
 
 
     def publish_trajectory(self):
         if self.finished_logged:
-            self.get_logger().info('Trajetória concluída no Waypoint 10 (velocidade nula).', throttle_duration_sec=2.0)
+            self.get_logger().info('Trajetória concluída no Waypoint 10 (velocidade nula).',once=True)
             return    
         self.eval_trapezoidal()
+        self.total_time = self.get_clock().now().nanoseconds * 1e-9 - self.start_time
+        self.get_logger().info(f"t_total = {self.total_time:.3f}, t_seg = {self.time_seg:.3f}, pos = {self.pos}, vel = {self.vel}", throttle_duration_sec=0.5)
 
         r = Rotation.from_euler("xyz",[np.pi,0,np.pi/2])
         qx,qy,qz,qw = r.as_quat()
@@ -126,7 +135,6 @@ class TrajectoryNode(Node):
         twist_msg.twist.angular.z = 0.0
         self.twist_pub_.publish(twist_msg)
 
-
 def main(args=None):
     rclpy.init(args=args)
     node = TrajectoryNode()
@@ -136,7 +144,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':
